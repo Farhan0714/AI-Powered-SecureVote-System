@@ -8,7 +8,6 @@ export default function Dashboard() {
   const [registration, setRegistration] = useState(null);
   const [approvedUser, setApprovedUser] = useState(null);
   const [voteStatus, setVoteStatus] = useState(null);
-  const [chain, setChain] = useState([]);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
@@ -18,7 +17,6 @@ export default function Dashboard() {
       setApprovedUser(data.approvedUser);
     }).catch(() => {});
     api.get('/vote/status').then(({ data }) => setVoteStatus(data)).catch(() => {});
-    api.get('/public/chain').then(({ data }) => setChain(data.chain)).catch(() => {});
   };
 
   useEffect(() => {
@@ -36,10 +34,9 @@ export default function Dashboard() {
 
       <div className="dashboard-grid-advanced" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 'var(--space-6)', alignItems: 'start' }}>
 
-        {}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
 
-          {}
+          {/* Registration Status */}
           <div className="card">
             <div style={{ fontSize: '1.75rem', marginBottom: 'var(--space-3)' }}>📝</div>
             <h3>Voter Registration</h3>
@@ -63,7 +60,7 @@ export default function Dashboard() {
                   )}
                 </div>
                 <p style={{ fontSize: '0.875rem', color: 'var(--gray-500)', marginBottom: 'var(--space-3)' }}>
-                  Your {registration.type} application is under review. You'll be notified by email once the admin approves it.
+                  Your {registration.type} application is under review. You'll be notified once the admin approves it.
                 </p>
               </div>
             ) : approvedUser ? (
@@ -123,7 +120,7 @@ export default function Dashboard() {
             )}
           </div>
 
-          {}
+          {/* Voting Status */}
           <div className="card">
             <div style={{ fontSize: '1.75rem', marginBottom: 'var(--space-3)' }}>🗳️</div>
             <h3>Voting Status</h3>
@@ -138,10 +135,10 @@ export default function Dashboard() {
                 {voteStatus.isApprovedVoter && voteStatus.uniqueCode && !voteStatus.hasVoted && (
                   <div className="unique-code-box" style={{ background: 'var(--primary-50)', padding: 'var(--space-3)', borderRadius: 'var(--radius-lg)', marginBottom: 'var(--space-4)', border: '1.5px dashed var(--primary-300)' }}>
                     <p style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--primary-700)', marginBottom: 'var(--space-1)', textAlign: 'center' }}>
-                      Your Unique Voting Code
+                      Your Unique Authorization Code
                     </p>
                     <div className="unique-code" style={{ fontSize: '1.5rem', fontWeight: 800, letterSpacing: '4px', textAlign: 'center', color: 'var(--primary-900)' }}>{voteStatus.uniqueCode}</div>
-                    <p className="unique-code-hint" style={{ fontSize: '0.75rem', color: 'var(--gray-400)', margin: '4px 0 0', textAlign: 'center' }}>Keep this private — needed along with face scan to cast your vote</p>
+                    <p className="unique-code-hint" style={{ fontSize: '0.75rem', color: 'var(--gray-400)', margin: '4px 0 0', textAlign: 'center' }}>Keep this code confidential — required when casting your vote</p>
                   </div>
                 )}
 
@@ -150,101 +147,46 @@ export default function Dashboard() {
                 )}
                 {voteStatus.isApprovedVoter && !voteStatus.hasVoted && !voteStatus.votingActive && (
                   <p style={{ fontSize: '0.875rem', color: 'var(--gray-500)', margin: 0 }}>
-                    Voting is not currently active. Check back during the voting window.
+                    Voting is not currently active. Check back during the active voting window.
                   </p>
                 )}
               </div>
             ) : (
-              <p style={{ color: 'var(--gray-400)' }}>Loading...</p>
+              <p style={{ color: 'var(--gray-400)' }}>Loading status...</p>
             )}
           </div>
 
-          {}
+          {/* Resources */}
           <div className="card">
             <div style={{ fontSize: '1.75rem', marginBottom: 'var(--space-3)' }}>📊</div>
-            <h3>Election Resources</h3>
+            <h3>Election Results</h3>
             <p style={{ color: 'var(--gray-500)', marginBottom: 'var(--space-4)', fontSize: '0.875rem' }}>
-              Explore historical election data, party manifestos, AI-powered growth insights, and official results.
+              View published election results once voting completes.
             </p>
             <div className="flex gap-2" style={{ flexWrap: 'wrap' }}>
-              <Link to="/election-data" className="btn btn-secondary btn-sm">Election Data</Link>
               <Link to="/results" className="btn btn-secondary btn-sm">Official Results</Link>
-              <Link to="/audit-trail" className="btn btn-secondary btn-sm">Audit Trail</Link>
             </div>
           </div>
         </div>
 
-        {}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
-
-          {}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 'var(--space-4)' }}>
-
             <div className="card" style={{ padding: 'var(--space-4)', textAlign: 'center', background: 'var(--navbar-bg)', color: '#fff', border: 'none' }}>
               <span style={{ fontSize: '1.5rem', display: 'block', marginBottom: '8px' }}>🛡️</span>
               <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', opacity: 0.8, display: 'block', fontWeight: 600 }}>Security</span>
-              <span style={{ fontSize: '1.25rem', fontWeight: 800, marginTop: '4px', display: 'block' }}>Ledger Secured</span>
+              <span style={{ fontSize: '1.25rem', fontWeight: 800, marginTop: '4px', display: 'block' }}>OTP Verified</span>
             </div>
 
             <div className="card" style={{ padding: 'var(--space-4)', textAlign: 'center' }}>
               <span style={{ fontSize: '1.5rem', display: 'block', marginBottom: '8px' }}>👥</span>
-              <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--gray-400)', display: 'block', fontWeight: 600 }}>Registered</span>
-              <span style={{ fontSize: '1.5rem', fontWeight: 800, marginTop: '4px', display: 'block', color: 'var(--text-title)' }}>100% Secure</span>
+              <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--gray-400)', display: 'block', fontWeight: 600 }}>Registration</span>
+              <span style={{ fontSize: '1.5rem', fontWeight: 800, marginTop: '4px', display: 'block', color: 'var(--text-title)' }}>Admin Reviewed</span>
             </div>
 
             <div className="card" style={{ padding: 'var(--space-4)', textAlign: 'center' }}>
               <span style={{ fontSize: '1.5rem', display: 'block', marginBottom: '8px' }}>🏁</span>
               <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--gray-400)', display: 'block', fontWeight: 600 }}>Elections</span>
               <span style={{ fontSize: '1.5rem', fontWeight: 800, marginTop: '4px', display: 'block', color: 'var(--text-title)' }}>1 Active</span>
-            </div>
-
-            <div className="card" style={{ padding: 'var(--space-4)', textAlign: 'center' }}>
-              <span style={{ fontSize: '1.5rem', display: 'block', marginBottom: '8px' }}>⏳</span>
-              <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--gray-400)', display: 'block', fontWeight: 600 }}>Avg. Block</span>
-              <span style={{ fontSize: '1.5rem', fontWeight: 800, marginTop: '4px', display: 'block', color: 'var(--text-title)' }}>Instant</span>
-            </div>
-          </div>
-
-          {}
-          <div className="card">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-4)' }}>
-              <h3 style={{ margin: 0 }}>⛓️ Live Ledger Blocks</h3>
-              <span className="status-badge status-approved" style={{ fontSize: '0.6875rem' }}>Synchronized</span>
-            </div>
-            <p style={{ color: 'var(--gray-500)', fontSize: '0.8125rem', marginBottom: 'var(--space-4)' }}>
-              Audit the latest blocks generated and validated by decentralised voting nodes.
-            </p>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-              {chain.length === 0 ? (
-                <p style={{ color: 'var(--gray-400)', fontSize: '0.875rem' }}>No finalized blocks yet.</p>
-              ) : (
-                chain.slice(-3).reverse().map((block) => (
-                  <div key={block.index} style={{
-                    background: 'var(--gray-50)',
-                    borderRadius: 'var(--radius-lg)',
-                    padding: 'var(--space-4)',
-                    border: '1px solid var(--border-main)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '4px',
-                    position: 'relative'
-                  }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <strong style={{ color: 'var(--text-title)' }}>Block #{block.index}</strong>
-                      <span className="status-badge status-approved" style={{ fontSize: '0.625rem', padding: '2px 6px' }}>
-                        Verified
-                      </span>
-                    </div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--gray-400)', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', fontFamily: 'monospace' }}>
-                      Hash: {block.hash}
-                    </div>
-                    <div style={{ fontSize: '0.75rem', color: 'var(--gray-500)' }}>
-                      Timestamp: {new Date(block.timestamp).toLocaleString()}
-                    </div>
-                  </div>
-                ))
-              )}
             </div>
           </div>
         </div>

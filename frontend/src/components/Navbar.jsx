@@ -35,16 +35,6 @@ export default function Navbar() {
         <Link to="/admin" className="nav-link" onClick={closeMobile}>Applications</Link>
         <Link to="/admin/voting-phase" className="nav-link" onClick={closeMobile}>Voting Phase</Link>
         <Link to="/admin/publish-results" className="nav-link" onClick={closeMobile}>Publish Results</Link>
-        <Link to="/admin/blockchain" className="nav-link" onClick={closeMobile}>Verify Blockchain</Link>
-        <Link to="/block-signing" className="nav-link" onClick={closeMobile}>Block Signing</Link>
-        <Link to="/audit-trail" className="nav-link" onClick={closeMobile}>Audit Trail</Link>
-        <button onClick={handleLogout} className="nav-link nav-ghost">Logout</button>
-      </>
-    ) : user.role === 'verifier' ? (
-      <>
-        <Link to="/verifier" className="nav-link" onClick={closeMobile}>Verifier Home</Link>
-        <Link to="/block-signing" className="nav-link" onClick={closeMobile}>Block Signing</Link>
-        <Link to="/audit-trail" className="nav-link" onClick={closeMobile}>Audit Trail</Link>
         <button onClick={handleLogout} className="nav-link nav-ghost">Logout</button>
       </>
     ) : (
@@ -52,7 +42,6 @@ export default function Navbar() {
         <Link to="/dashboard" className="nav-link" onClick={closeMobile}>Dashboard</Link>
         <Link to="/register" className="nav-link" onClick={closeMobile}>Application</Link>
         <Link to="/vote" className="nav-link" onClick={closeMobile}>Vote</Link>
-        <Link to="/election-data" className="nav-link" onClick={closeMobile}>Election Data</Link>
         <Link to="/results" className="nav-link" onClick={closeMobile}>Results</Link>
         <button onClick={handleLogout} className="nav-link nav-ghost">Logout</button>
       </>
@@ -71,7 +60,7 @@ export default function Navbar() {
         <Link to="/" className="brand" onClick={closeMobile}>
           <div className="emblem">🗳️</div>
           <div className="brand-text">
-            <div className="brand-top">Blockchain Secured</div>
+            <div className="brand-top">Secure E-Voting</div>
             <div className="brand-bottom">SecureVote</div>
           </div>
         </Link>

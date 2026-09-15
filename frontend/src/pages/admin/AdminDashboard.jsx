@@ -37,13 +37,9 @@ export default function AdminDashboard() {
         <div className="admin-links" style={{ margin: 0, display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
           <Link to="/admin/voting-phase" className="btn btn-secondary btn-sm" style={{ background: 'rgba(255,255,255,0.15)', color: '#fff', border: 'none' }}>⚙️ Voting Phase</Link>
           <Link to="/admin/publish-results" className="btn btn-secondary btn-sm" style={{ background: 'rgba(255,255,255,0.15)', color: '#fff', border: 'none' }}>📢 Publish Results</Link>
-          <Link to="/admin/blockchain" className="btn btn-secondary btn-sm" style={{ background: 'rgba(255,255,255,0.15)', color: '#fff', border: 'none' }}>🔍 Verify Blockchain</Link>
-          <Link to="/block-signing" className="btn btn-secondary btn-sm" style={{ background: 'rgba(255,255,255,0.15)', color: '#fff', border: 'none' }}>🖋️ Block Finalization</Link>
-          <Link to="/audit-trail" className="btn btn-secondary btn-sm" style={{ background: 'rgba(255,255,255,0.15)', color: '#fff', border: 'none' }}>📖 Audit Trail</Link>
         </div>
       </div>
 
-      {}
       <div className="dashboard-grid" style={{ marginBottom: 'var(--space-6)' }}>
         <div
           className="card"

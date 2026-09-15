@@ -3,16 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import api from '../api/axios.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import Alert from '../components/Alert.jsx';
-import FaceCapture from '../components/FaceCapture.jsx';
-
-function dataUrlToFile(dataUrl, filename) {
-  const [meta, base64] = dataUrl.split(',');
-  const mime = meta.match(/data:(.*);base64/)?.[1] || 'image/jpeg';
-  const bin = atob(base64);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return new File([bytes], filename, { type: mime });
-}
 
 export default function Register() {
   const { user } = useAuth();
@@ -21,7 +11,6 @@ export default function Register() {
     name: '', fatherName: '', motherName: '', address: '', phone: '',
     age: '', voterId: '', regEmail: user?.email || ''
   });
-  const [faceCapture, setFaceCapture] = useState(null);
   const [identityProof, setIdentityProof] = useState(null);
   const [otpSent, setOtpSent] = useState(false);
   const [otp, setOtp] = useState('');
@@ -47,16 +36,11 @@ export default function Register() {
     e.preventDefault();
     setError('');
     if (!otpSent) return setError('Please request and verify OTP first.');
-    if (!faceCapture) return setError('Please capture your face before submitting.');
-    if (!faceCapture.livenessVerified) return setError('Liveness check not confirmed. Please retake your face scan.');
     setLoading(true);
     try {
       const fd = new FormData();
       Object.entries(form).forEach(([k, v]) => fd.append(k, v));
       fd.append('otp', otp);
-      fd.append('faceDescriptor', JSON.stringify(faceCapture.descriptor));
-      fd.append('livenessVerified', 'true');
-      fd.append('livePhoto', dataUrlToFile(faceCapture.image, 'face.jpg'));
       if (identityProof) fd.append('identityProof', identityProof);
 
       await api.post('/registration/submit', fd, { headers: { 'Content-Type': 'multipart/form-data' } });
@@ -69,7 +53,7 @@ export default function Register() {
     <div>
       <h1>Voter Registration</h1>
       <p style={{ color: 'var(--gray-500)', marginBottom: 'var(--space-6)' }}>
-        Complete the form below to apply as a voter. Your face scan will be used to verify your identity when you vote.
+        Complete the form below to apply for voter authorization.
       </p>
 
       <div className="card">
@@ -113,10 +97,6 @@ export default function Register() {
           <div className="form-group">
             <label className="form-label">Identity Proof (upload image or PDF)</label>
             <input type="file" accept="image/*,.pdf" required onChange={e => setIdentityProof(e.target.files[0])} />
-          </div>
-
-          <div className="form-group">
-            <FaceCapture label="Capture Your Face (used to verify you when voting)" onCapture={setFaceCapture} />
           </div>
 
           {!otpSent ? (
