@@ -17,7 +17,6 @@ export default function ElectionData() {
     api.get('/election/history', { params: { state } }).then(({ data }) => setHistory(data.history));
   }, [state]);
 
-  // reshape for grouped bar chart: one row per year, one bar per party
   const years = [...new Set(history.map(h => h.year))].sort();
   const parties = [...new Set(history.map(h => h.party))];
   const chartData = years.map(year => {

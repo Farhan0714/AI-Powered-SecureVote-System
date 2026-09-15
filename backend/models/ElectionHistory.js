@@ -1,10 +1,9 @@
 const mongoose = require('mongoose');
 
-// Historical election results - used for chatbot context and results dashboards
 const electionHistorySchema = new mongoose.Schema({
   year: { type: Number, required: true },
   electionType: { type: String, enum: ['general', 'state'], default: 'general' },
-  state: { type: String, required: true }, // 'All India' for national totals
+  state: { type: String, required: true },
   party: { type: String, required: true },
   votesReceived: { type: Number, required: true },
   voteSharePercent: { type: Number, required: true },

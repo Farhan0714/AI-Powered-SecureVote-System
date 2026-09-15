@@ -11,7 +11,6 @@ async function logAction(actor, action, { targetType, targetId, metadata } = {})
       metadata
     });
   } catch (err) {
-    // Audit logging failures shouldn't break the primary action - just log to console.
     console.error('⚠️  Failed to write audit log:', err.message);
   }
 }

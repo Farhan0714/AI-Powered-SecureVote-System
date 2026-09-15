@@ -1,6 +1,3 @@
-// Compares two face-api.js descriptors (128-length float arrays) using Euclidean distance.
-// This mirrors face-api.js's own euclideanDistance() so the same threshold semantics apply
-// (face-api.js recommends ~0.6 as the standard match threshold for its recognition model).
 const MATCH_THRESHOLD = 0.6;
 
 function euclideanDistance(a, b) {

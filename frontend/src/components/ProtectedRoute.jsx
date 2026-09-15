@@ -4,10 +4,6 @@ import { useAuth } from '../context/AuthContext.jsx';
 
 const ROLE_HOME = { admin: '/admin', verifier: '/verifier', user: '/dashboard' };
 
-/**
- * roles: optional array of allowed roles, e.g. ['admin'], ['admin','verifier'].
- * If omitted, defaults to the regular 'user' role only (existing behavior preserved).
- */
 export default function ProtectedRoute({ children, roles }) {
   const { user, loading } = useAuth();
   const allowed = roles || ['user'];

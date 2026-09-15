@@ -26,7 +26,6 @@ router.get('/candidates', protect, async (req, res) => {
   res.json({ success: true, candidates });
 });
 
-// Status also surfaces the voter's unique code (only to themselves) so it's visible on their dashboard.
 router.get('/status', protect, async (req, res) => {
   const approvedUser = await ApprovedUser.findOne({ account: req.user._id });
   const votingActive = await isVotingActive();
@@ -42,9 +41,6 @@ router.get('/status', protect, async (req, res) => {
   });
 });
 
-// Casts a vote. Requires: candidate selection, the voter's unique code, and a live face
-// descriptor (extracted client-side via face-api.js) that must match the descriptor captured
-// at registration time. A snapshot of the live face is stored for audit purposes.
 router.post('/cast', protect, async (req, res) => {
   try {
     const { candidateId, uniqueCode, faceDescriptor, faceImage, livenessVerified } = req.body;
@@ -104,8 +100,6 @@ router.post('/cast', protect, async (req, res) => {
     approvedUser.hasVoted = true;
     await approvedUser.save();
 
-    // Anonymized transaction only - no candidate name/identity so the running tally can't be
-    // inferred from the chain by anyone, including the admin.
     blockchain.addPendingVote({ voteHash });
     await blockchain.autoProposeAndAdminSign();
 

@@ -9,9 +9,6 @@ const VotingPhase = require('../models/VotingPhase');
 const { protect, adminOnly } = require('../middleware/auth');
 const { askGemini } = require('../utils/gemini');
 
-// ---- Published election results (current election) ----
-// This is the ONLY place vote counts are ever returned by the API, and only once the
-// admin has published them - deliberately not exposed via any /admin/* route.
 router.get('/results', protect, async (req, res) => {
   try {
     const phase = await VotingPhase.findOne();
@@ -26,7 +23,6 @@ router.get('/results', protect, async (req, res) => {
   }
 });
 
-// ---- Past election results ----
 router.get('/history', async (req, res) => {
   try {
     const { year, state, party } = req.query;
@@ -51,7 +47,6 @@ router.get('/history/states', async (req, res) => {
   res.json({ success: true, states: states.sort() });
 });
 
-// ---- Manifestos ----
 router.get('/manifestos', async (req, res) => {
   const manifestos = await Manifesto.find().sort({ party: 1 });
   res.json({ success: true, manifestos });
@@ -63,7 +58,6 @@ router.get('/manifestos/:party', async (req, res) => {
   res.json({ success: true, manifesto });
 });
 
-// ---- Sector growth data ----
 router.get('/sector-data', async (req, res) => {
   try {
     const { sector, state } = req.query;
@@ -82,12 +76,9 @@ router.get('/sector-data/sectors', async (req, res) => {
   res.json({ success: true, sectors });
 });
 
-// ---- AI Growth Evaluation ----
-// Takes stored sector indicators and asks Gemini to produce a structured,
-// evidence-based narrative evaluation of growth trends across governments/years.
 router.post('/growth-analysis', protect, async (req, res) => {
   try {
-    const { state = 'All India', sectors } = req.body; // sectors: optional array to focus on
+    const { state = 'All India', sectors } = req.body;
     const filter = { state };
     if (sectors?.length) filter.sector = { $in: sectors };
     const data = await SectorData.find(filter).sort({ year: 1 }).lean();
@@ -115,7 +106,6 @@ Rules:
   }
 });
 
-// ---- Admin: seed/add data manually via API (in addition to seed script) ----
 router.post('/history', protect, adminOnly, async (req, res) => {
   const entry = await ElectionHistory.create(req.body);
   res.status(201).json({ success: true, entry });

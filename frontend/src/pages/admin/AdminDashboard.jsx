@@ -14,7 +14,7 @@ export default function AdminDashboard() {
     const params = {};
     if (statusFilter) params.status = statusFilter;
     if (typeFilter) params.type = typeFilter;
-    
+
     api.get('/admin/registrations', { params })
       .then(({ data }) => {
         setRegistrations(data.registrations);
@@ -43,16 +43,16 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* Summary / Filter Cards */}
+      {}
       <div className="dashboard-grid" style={{ marginBottom: 'var(--space-6)' }}>
-        <div 
-          className="card" 
+        <div
+          className="card"
           onClick={() => setTypeFilter('new')}
-          style={{ 
-            borderLeft: '5px solid var(--primary-500)', 
-            display: 'flex', 
-            alignItems: 'center', 
-            justifyContent: 'space-between', 
+          style={{
+            borderLeft: '5px solid var(--primary-500)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
             padding: 'var(--space-5) var(--space-6)',
             cursor: 'pointer',
             transform: typeFilter === 'new' ? 'scale(1.02)' : 'none',
@@ -68,14 +68,14 @@ export default function AdminDashboard() {
           <div style={{ fontSize: '2.5rem', opacity: 0.8 }}>🗳️</div>
         </div>
 
-        <div 
-          className="card" 
+        <div
+          className="card"
           onClick={() => setTypeFilter('correction')}
-          style={{ 
-            borderLeft: '5px solid var(--warning)', 
-            display: 'flex', 
-            alignItems: 'center', 
-            justifyContent: 'space-between', 
+          style={{
+            borderLeft: '5px solid var(--warning)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
             padding: 'var(--space-5) var(--space-6)',
             cursor: 'pointer',
             transform: typeFilter === 'correction' ? 'scale(1.02)' : 'none',
@@ -91,14 +91,14 @@ export default function AdminDashboard() {
           <div style={{ fontSize: '2.5rem', opacity: 0.8 }}>📝</div>
         </div>
 
-        <div 
-          className="card" 
+        <div
+          className="card"
           onClick={() => setTypeFilter('deletion')}
-          style={{ 
-            borderLeft: '5px solid var(--error)', 
-            display: 'flex', 
-            alignItems: 'center', 
-            justifyContent: 'space-between', 
+          style={{
+            borderLeft: '5px solid var(--error)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
             padding: 'var(--space-5) var(--space-6)',
             cursor: 'pointer',
             transform: typeFilter === 'deletion' ? 'scale(1.02)' : 'none',

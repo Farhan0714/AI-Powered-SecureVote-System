@@ -1,8 +1,5 @@
 const mongoose = require('mongoose');
 
-// A locked-in snapshot of results, written once by the admin's "Publish Results" action.
-// Deliberately never read by any admin-facing route — only by the public/user results route —
-// so that vote counts stay hidden from the admin, per project requirements.
 const electionResultSchema = new mongoose.Schema({
   publishedAt: { type: Date, default: Date.now },
   totalVotes: { type: Number, required: true },

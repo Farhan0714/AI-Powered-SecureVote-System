@@ -33,7 +33,6 @@ export default function GrowthAnalysis() {
     } finally { setLoading(false); }
   };
 
-  // group by indicatorName for chart lines
   const indicators = [...new Set(data.map(d => d.indicatorName))];
   const years = [...new Set(data.map(d => d.year))].sort();
   const chartData = years.map(year => {

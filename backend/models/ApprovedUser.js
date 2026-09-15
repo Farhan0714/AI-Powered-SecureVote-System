@@ -9,8 +9,6 @@ const approvedUserSchema = new mongoose.Schema({
   phone: { type: String, required: true },
   age: { type: Number, required: true },
   voterId: { type: String, required: true, unique: true },
-  // 6-character alphanumeric code (e.g. "A3F9K2"), given to the voter at approval time.
-  // Required, together with a live face match, to cast a vote.
   uniqueCode: { type: String, required: true, unique: true },
   livePhoto: { data: Buffer, contentType: String },
   faceDescriptor: { type: [Number], required: true },

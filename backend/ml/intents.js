@@ -1,9 +1,3 @@
-// Training data for VoteBot's intent classifier.
-// Each intent has: a `tag` (the label the model learns to predict) and `patterns`
-// (example phrasings a user might type). More/varied patterns = better classification.
-// Add more patterns here any time you want to improve accuracy for a given intent —
-// then just restart the server; the classifier retrains automatically on boot.
-
 module.exports = [
   {
     tag: 'greeting',

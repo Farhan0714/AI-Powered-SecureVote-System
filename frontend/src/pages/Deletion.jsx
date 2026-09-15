@@ -77,21 +77,21 @@ export default function Deletion() {
 
             <div className="form-group">
               <label className="form-label">Additional Details / Reasons (Optional)</label>
-              <textarea 
-                className="form-textarea" 
-                value={reasonDetails} 
-                onChange={e => setReasonDetails(e.target.value)} 
+              <textarea
+                className="form-textarea"
+                value={reasonDetails}
+                onChange={e => setReasonDetails(e.target.value)}
                 placeholder="Explain the reasons for deletion in detail..."
                 rows={4}
               />
             </div>
 
             <div className="form-group" style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-2)', marginTop: 'var(--space-6)' }}>
-              <input 
-                type="checkbox" 
+              <input
+                type="checkbox"
                 id="confirm-chk"
-                checked={confirmed} 
-                onChange={e => setConfirmed(e.target.checked)} 
+                checked={confirmed}
+                onChange={e => setConfirmed(e.target.checked)}
                 style={{ marginTop: '3px' }}
               />
               <label htmlFor="confirm-chk" style={{ fontSize: '0.875rem', color: 'var(--gray-600)', userSelect: 'none', cursor: 'pointer' }}>

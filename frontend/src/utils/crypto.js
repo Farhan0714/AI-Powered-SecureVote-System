@@ -1,7 +1,3 @@
-// Client-side RSA signing using the browser's native Web Crypto API - no extra dependency.
-// Private keys are used only in-memory here to produce a signature; they are never
-// transmitted to the server.
-
 function pemToArrayBuffer(pem) {
   const b64 = pem
     .replace(/-----BEGIN (.*)-----/, '')

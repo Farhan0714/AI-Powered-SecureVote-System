@@ -12,7 +12,7 @@ export default function VerifierHome() {
           <p style={{ color: 'rgba(255,255,255,0.7)', margin: 'var(--space-1) 0 0 0', fontSize: '0.9375rem' }}>Welcome, {user?.username} &middot; Secure Ledger Validator</p>
         </div>
       </div>
-      
+
       <p className="section-note" style={{ background: '#f8fafc', borderLeft: '4px solid var(--primary-500)', padding: 'var(--space-4)', borderRadius: '0 var(--radius-md) var(--radius-md) 0' }}>
         As an independent verifier, you participate in the decentralized block finalization process. You can review block hashes, provide co-signing signatures, and audit the public cryptographic trail to confirm data integrity.
       </p>

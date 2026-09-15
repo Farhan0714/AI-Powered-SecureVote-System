@@ -14,7 +14,6 @@ const blockchain = require('../utils/blockchain');
 
 router.use(protect, adminOnly);
 
-// Generates a 6-character alphanumeric code, avoiding ambiguous characters (0/O, 1/I).
 function generateUniqueCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let code = '';
@@ -31,7 +30,6 @@ async function generateUnusedCode() {
   return code;
 }
 
-// List all registrations (optionally filter by status and type)
 router.get('/registrations', async (req, res) => {
   try {
     const { status, type } = req.query;
@@ -43,7 +41,6 @@ router.get('/registrations', async (req, res) => {
       .populate('account', 'username email')
       .sort({ createdAt: -1 });
 
-    // Calculate pending counts for all types
     const pendingNew = await Registration.countDocuments({ status: 'pending', type: 'new' });
     const pendingCorrection = await Registration.countDocuments({ status: 'pending', type: 'correction' });
     const pendingDeletion = await Registration.countDocuments({ status: 'pending', type: 'deletion' });
@@ -62,7 +59,6 @@ router.get('/registrations', async (req, res) => {
   }
 });
 
-// View single registration including images (base64) - face descriptor withheld (not needed for manual review)
 router.get('/registrations/:id', async (req, res) => {
   try {
     const registration = await Registration.findById(req.params.id).populate('account', 'username email');
@@ -84,10 +80,9 @@ router.get('/registrations/:id', async (req, res) => {
   }
 });
 
-// Approve / reject a registration
 router.post('/registrations/:id/decision', async (req, res) => {
   try {
-    const { decision, comment } = req.body; // decision: 'approved' | 'rejected'
+    const { decision, comment } = req.body;
     const registration = await Registration.findById(req.params.id).populate('account', 'username email');
     if (!registration) return res.status(404).json({ success: false, message: 'Not found.' });
     if (registration.status !== 'pending') {
@@ -98,11 +93,11 @@ router.post('/registrations/:id/decision', async (req, res) => {
     registration.adminComment = comment || '';
     await registration.save();
 
-    const { 
-      sendApprovalEmail, 
-      sendCorrectionApprovalEmail, 
-      sendDeletionApprovalEmail, 
-      sendRejectionEmail 
+    const {
+      sendApprovalEmail,
+      sendCorrectionApprovalEmail,
+      sendDeletionApprovalEmail,
+      sendRejectionEmail
     } = require('../utils/email');
 
     if (decision === 'approved') {
@@ -150,7 +145,6 @@ router.post('/registrations/:id/decision', async (req, res) => {
         await sendDeletionApprovalEmail(registration.account.email, registration.account.username);
       }
     } else {
-      // Rejection
       await sendRejectionEmail(registration.account.email, registration.account.username, comment, registration.type);
     }
 
@@ -164,7 +158,6 @@ router.post('/registrations/:id/decision', async (req, res) => {
   }
 });
 
-// ---- Results: publish-only. Admin NEVER gets to read vote counts through this API. ----
 router.get('/results/status', async (req, res) => {
   const phase = await VotingPhase.findOne();
   res.json({
@@ -207,19 +200,14 @@ router.post('/results/publish', async (req, res) => {
     phase.resultsPublishedAt = new Date();
     await phase.save();
 
-    // Note: this does NOT auto-finalize any remaining pending block - that still requires
-    // an explicit propose + multi-signature step via /api/verifiers/blocks/*.
-    // No vote-count metadata is logged here - only that publishing occurred.
     await logAction(req.user, 'results_published', { targetType: 'ElectionResult' });
 
-    // Deliberately do NOT return `tally`/counts in this response - admin publishes blind.
     res.json({ success: true, message: 'Results published. Voters can now view the results on their dashboard.' });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
 });
 
-// ---- Blockchain: integrity verification only - no chain/transaction contents exposed. ----
 router.get('/blockchain/verify', async (req, res) => {
   try {
     const stats = blockchain.getStats();
@@ -229,7 +217,6 @@ router.get('/blockchain/verify', async (req, res) => {
   }
 });
 
-// Voting phase control
 router.get('/voting-phase', async (req, res) => {
   let phase = await VotingPhase.findOne();
   if (!phase) phase = await VotingPhase.create({});
@@ -252,7 +239,6 @@ router.put('/voting-phase', async (req, res) => {
   }
 });
 
-// Candidate management
 router.post('/candidates', async (req, res) => {
   const { name, party, symbol, manifestoSummary } = req.body;
   const candidate = await Candidate.create({ name, party, symbol, manifestoSummary });
@@ -266,7 +252,6 @@ router.delete('/candidates/:id', async (req, res) => {
   res.json({ success: true, message: 'Candidate removed.' });
 });
 
-// Retrieve approved voter details for booth scanning
 router.get('/approved-voters/:id', async (req, res) => {
   try {
     const voter = await ApprovedUser.findById(req.params.id);
@@ -293,7 +278,6 @@ router.get('/approved-voters/:id', async (req, res) => {
   }
 });
 
-// Cast vote via admin scanning booth
 const { isFaceMatch } = require('../utils/faceMatch');
 const crypto = require('crypto');
 

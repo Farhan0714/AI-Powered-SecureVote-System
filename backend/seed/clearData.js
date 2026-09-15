@@ -1,4 +1,3 @@
-// Run with: npm run reset-db or node seed/clearData.js
 require('dotenv').config({ path: require('path').join(__dirname, '..', '.env') });
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
@@ -20,7 +19,6 @@ const Manifesto = require('../models/Manifesto');
 const SectorData = require('../models/SectorData');
 const VotingPhase = require('../models/VotingPhase');
 
-// Helper to compute proof of work and hash for genesis
 function calculateHash(index, prevHash, timestamp, txType, txData, nonce) {
   const payload = `${index}${prevHash}${timestamp}${txType}${JSON.stringify(txData)}${nonce}`;
   return crypto.createHash('sha256').update(payload).digest('hex');
@@ -41,7 +39,6 @@ async function resetDB() {
   await connectDB();
   console.log('🧹 Resetting SecureVote database...');
 
-  // 1. Delete transactional data
   await Registration.deleteMany({});
   await ApprovedUser.deleteMany({});
   await Vote.deleteMany({});
@@ -51,11 +48,9 @@ async function resetDB() {
   await ElectionResult.deleteMany({});
   console.log('✅ Voter registrations, approvals, votes, OTPs, results, and audit logs cleared.');
 
-  // 2. Delete non-system users (keep admin & verifiers, delete role='user')
   await User.deleteMany({ role: 'user' });
   console.log('✅ All standard voter accounts deleted.');
 
-  // 3. Clear and re-create blockchain blocks (genesis block)
   await Block.deleteMany({});
   const timestamp = new Date().toISOString();
   const txData = { message: 'Genesis Block - SecureVote Blockchain Initialized' };
@@ -63,7 +58,6 @@ async function resetDB() {
   await Block.create({ index: 0, prevHash: '0', txType: 'genesis', txData, nonce, hash, timestamp });
   console.log('✅ Blockchain reset and Genesis block seeded.');
 
-  // 4. Ensure admin exists with auto-signing keys generated
   const adminExists = await User.findOne({ username: 'admin' });
   const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', {
     modulusLength: 2048,
@@ -89,7 +83,6 @@ async function resetDB() {
     console.log('✅ Admin account created with automatic signing keys.');
   }
 
-  // 5. Ensure verifiers exist
   for (const username of ['verifier1', 'verifier2']) {
     const exists = await User.findOne({ username });
     if (!exists) {
@@ -99,21 +92,18 @@ async function resetDB() {
     }
   }
 
-  // 6. Reset voting phase
   await VotingPhase.deleteMany({});
   await VotingPhase.create({ isActive: true, startTime: '08:00', endTime: '17:00' });
   console.log('✅ Voting phase reset (Active, 08:00 to 17:00).');
 
-  // 7. Seed Candidates
   await Candidate.deleteMany({});
   await Candidate.insertMany([
-    { name: 'Rajesh Sharma', party: 'BJP', symbol: '🪷', manifestoSummary: 'Focus on infrastructure, national security and digital economy.' },
-    { name: 'Priya Gandhi', party: 'INC', symbol: '✋', manifestoSummary: 'Focus on social welfare, employment guarantee and healthcare access.' },
-    { name: 'Arvind Kejri', party: 'AAP', symbol: '🧹', manifestoSummary: 'Focus on free utilities, public education and anti-corruption.' }
+    { name: 'Candidate A', party: 'ABC', symbol: '🪷', manifestoSummary: 'Focus on infrastructure, national security and digital economy.' },
+    { name: 'Candidate B', party: 'PQR', symbol: '✋', manifestoSummary: 'Focus on social welfare, employment guarantee and healthcare access.' },
+    { name: 'Candidate C', party: 'XYZ', symbol: '🧹', manifestoSummary: 'Focus on free utilities, public education and anti-corruption.' }
   ]);
   console.log('✅ Candidates seeded.');
 
-  // 8. Seed Election History
   await ElectionHistory.deleteMany({});
   const historyRows = [
     { year: 2014, state: 'All India', party: 'BJP', votesReceived: 171660230, voteSharePercent: 31.0, seatsWon: 282, seatsContested: 428 },
@@ -127,7 +117,6 @@ async function resetDB() {
   await ElectionHistory.insertMany(historyRows);
   console.log('✅ Election history seeded.');
 
-  // 9. Seed Manifestos
   await Manifesto.deleteMany({});
   await Manifesto.insertMany([
     {
@@ -166,7 +155,6 @@ async function resetDB() {
   ]);
   console.log('✅ Manifestos seeded.');
 
-  // 10. Seed Sector Data
   await SectorData.deleteMany({});
   const sectorRows = [
     { year: 2014, state: 'All India', sector: 'GDP', indicatorName: 'GDP Growth Rate', value: 7.4, unit: '%', rulingParty: 'BJP' },
