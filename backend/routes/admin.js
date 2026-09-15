@@ -10,7 +10,6 @@ const ElectionResult = require('../models/ElectionResult');
 const { protect, adminOnly } = require('../middleware/auth');
 const { sendApprovalEmail } = require('../utils/email');
 const { logAction } = require('../utils/audit');
-const blockchain = require('../utils/blockchain');
 
 router.use(protect, adminOnly);
 
@@ -112,15 +111,12 @@ router.post('/registrations/:id/decision', async (req, res) => {
           phone: registration.phone,
           age: registration.age,
           voterId: registration.voterId,
-          uniqueCode,
-          faceDescriptor: registration.faceDescriptor,
-          livePhoto: registration.livePhoto
+          uniqueCode
         });
 
-        blockchain.addPendingVote({ event: 'voter_approved' });
         await sendApprovalEmail(registration.account.email, registration.account.username, uniqueCode, approvedUser._id, registration.voterId);
       } else if (registration.type === 'correction') {
-        const approvedUser = await ApprovedUser.findOneAndUpdate(
+        await ApprovedUser.findOneAndUpdate(
           { account: registration.account._id },
           {
             name: registration.name,
@@ -129,19 +125,15 @@ router.post('/registrations/:id/decision', async (req, res) => {
             address: registration.address,
             phone: registration.phone,
             age: registration.age,
-            voterId: registration.voterId,
-            faceDescriptor: registration.faceDescriptor,
-            livePhoto: registration.livePhoto
+            voterId: registration.voterId
           },
           { new: true, upsert: true }
         );
 
-        blockchain.addPendingVote({ event: 'voter_updated' });
         await sendCorrectionApprovalEmail(registration.account.email, registration.account.username);
       } else if (registration.type === 'deletion') {
         await ApprovedUser.deleteOne({ account: registration.account._id });
 
-        blockchain.addPendingVote({ event: 'voter_deleted' });
         await sendDeletionApprovalEmail(registration.account.email, registration.account.username);
       }
     } else {
@@ -208,15 +200,6 @@ router.post('/results/publish', async (req, res) => {
   }
 });
 
-router.get('/blockchain/verify', async (req, res) => {
-  try {
-    const stats = blockchain.getStats();
-    res.json({ success: true, valid: stats.isValid, totalBlocks: stats.totalBlocks, pendingVotesQueued: stats.pendingVotes });
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
-  }
-});
-
 router.get('/voting-phase', async (req, res) => {
   let phase = await VotingPhase.findOne();
   if (!phase) phase = await VotingPhase.create({});
@@ -250,103 +233,6 @@ router.delete('/candidates/:id', async (req, res) => {
   await Candidate.findByIdAndDelete(req.params.id);
   await logAction(req.user, 'candidate_removed', { targetType: 'Candidate', targetId: req.params.id });
   res.json({ success: true, message: 'Candidate removed.' });
-});
-
-router.get('/approved-voters/:id', async (req, res) => {
-  try {
-    const voter = await ApprovedUser.findById(req.params.id);
-    if (!voter) return res.status(404).json({ success: false, message: 'Approved voter not found.' });
-
-    const photoBase64 = voter.livePhoto?.data ? `data:${voter.livePhoto.contentType};base64,${voter.livePhoto.data.toString('base64')}` : null;
-    res.json({
-      success: true,
-      voter: {
-        _id: voter._id,
-        name: voter.name,
-        voterId: voter.voterId,
-        age: voter.age,
-        address: voter.address,
-        phone: voter.phone,
-        uniqueCode: voter.uniqueCode,
-        livePhoto: photoBase64,
-        hasVoted: voter.hasVoted,
-        faceDescriptor: voter.faceDescriptor
-      }
-    });
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
-  }
-});
-
-const { isFaceMatch } = require('../utils/faceMatch');
-const crypto = require('crypto');
-
-router.post('/cast-vote-for-voter', async (req, res) => {
-  try {
-    const { voterId, candidateId, uniqueCode, faceDescriptor, faceImage, livenessVerified } = req.body;
-    if (!voterId || !candidateId || !uniqueCode || !faceDescriptor) {
-      return res.status(400).json({ success: false, message: 'Missing required parameters.' });
-    }
-    if (livenessVerified !== true) {
-      return res.status(400).json({ success: false, message: 'Liveness check (blinking) was not confirmed.' });
-    }
-
-    const voter = await ApprovedUser.findById(voterId);
-    if (!voter) return res.status(404).json({ success: false, message: 'Voter not found.' });
-    if (voter.hasVoted) return res.status(400).json({ success: false, message: 'This voter has already voted.' });
-
-    if (uniqueCode.trim().toUpperCase() !== voter.uniqueCode) {
-      return res.status(400).json({ success: false, message: 'Incorrect unique code.' });
-    }
-
-    let liveDescriptor;
-    try {
-      liveDescriptor = Array.isArray(faceDescriptor) ? faceDescriptor : JSON.parse(faceDescriptor);
-      if (!Array.isArray(liveDescriptor) || liveDescriptor.length !== 128) throw new Error('bad shape');
-    } catch {
-      return res.status(400).json({ success: false, message: 'Face capture failed. Please retake face scan.' });
-    }
-
-    const { isMatch, distance } = isFaceMatch(voter.faceDescriptor, liveDescriptor);
-    if (!isMatch) {
-      return res.status(401).json({ success: false, message: 'Face verification failed. This does not match the registered face.' });
-    }
-
-    const candidate = await Candidate.findById(candidateId);
-    if (!candidate) return res.status(404).json({ success: false, message: 'Candidate not found.' });
-
-    const voteHash = crypto.createHash('sha256')
-      .update(`${voter._id}${candidate._id}${Date.now()}${Math.random()}`)
-      .digest('hex');
-
-    let faceCaptureAtVote;
-    if (faceImage && faceImage.startsWith('data:')) {
-      const [meta, base64Data] = faceImage.split(',');
-      const contentType = meta.match(/data:(.*);base64/)?.[1] || 'image/jpeg';
-      faceCaptureAtVote = { data: Buffer.from(base64Data, 'base64'), contentType };
-    }
-
-    await Vote.create({
-      user: voter._id,
-      candidate: candidate._id,
-      faceCaptureAtVote,
-      faceMatchDistance: distance,
-      livenessVerified: true,
-      voteHash
-    });
-
-    voter.hasVoted = true;
-    await voter.save();
-
-    blockchain.addPendingVote({ voteHash });
-    await blockchain.autoProposeAndAdminSign();
-
-    await logAction(req.user, 'admin_voted_for_user', { targetType: 'ApprovedUser', targetId: voter._id, metadata: { voterId: voter.voterId } });
-
-    res.json({ success: true, message: 'Vote cast successfully via QR scanner!' });
-  } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
-  }
 });
 
 module.exports = router;

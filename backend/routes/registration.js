@@ -23,11 +23,10 @@ router.post('/request-otp', protect, async (req, res) => {
 });
 
 router.post('/submit', protect, upload.fields([
-  { name: 'livePhoto', maxCount: 1 },
   { name: 'identityProof', maxCount: 1 }
 ]), async (req, res) => {
   try {
-    const { name, fatherName, motherName, address, phone, age, voterId, regEmail, otp, faceDescriptor, livenessVerified } = req.body;
+    const { name, fatherName, motherName, address, phone, age, voterId, regEmail, otp } = req.body;
 
     const record = await Otp.findOne({ email: regEmail, purpose: 'registration', otp }).sort({ createdAt: -1 });
     if (!record) return res.status(400).json({ success: false, message: 'Invalid or expired OTP.' });
@@ -55,33 +54,10 @@ router.post('/submit', protect, upload.fields([
       return res.status(409).json({ success: false, message: 'You are already an approved voter. Use the Correction form to request updates.' });
     }
 
-    if (livenessVerified !== 'true' && livenessVerified !== true) {
-      return res.status(400).json({ success: false, message: 'Liveness check (blinking) was not confirmed. Please retake your face scan.' });
-    }
-
-    let parsedDescriptor;
-    if (faceDescriptor) {
-      try {
-        parsedDescriptor = JSON.parse(faceDescriptor);
-        if (!Array.isArray(parsedDescriptor) || parsedDescriptor.length !== 128) {
-          throw new Error('bad shape');
-        }
-      } catch {
-        return res.status(400).json({ success: false, message: 'Face capture failed. Please retake your face scan and try again.' });
-      }
-    } else {
-      return res.status(400).json({ success: false, message: 'Face capture is required for registration.' });
-    }
-
     const registration = await Registration.create({
       account: req.user._id,
       name, fatherName, motherName, address, phone, age, voterId, regEmail,
       type: 'new',
-      faceDescriptor: parsedDescriptor,
-      livenessVerified: true,
-      livePhoto: req.files?.livePhoto?.[0]
-        ? { data: req.files.livePhoto[0].buffer, contentType: req.files.livePhoto[0].mimetype }
-        : undefined,
       identityProof: req.files?.identityProof?.[0]
         ? { data: req.files.identityProof[0].buffer, contentType: req.files.identityProof[0].mimetype }
         : undefined
@@ -106,11 +82,10 @@ router.get('/mine', protect, async (req, res) => {
 });
 
 router.post('/correct', protect, upload.fields([
-  { name: 'livePhoto', maxCount: 1 },
   { name: 'identityProof', maxCount: 1 }
 ]), async (req, res) => {
   try {
-    const { name, fatherName, motherName, address, phone, age, voterId, regEmail, otp, faceDescriptor, livenessVerified } = req.body;
+    const { name, fatherName, motherName, address, phone, age, voterId, regEmail, otp } = req.body;
 
     const record = await Otp.findOne({ email: regEmail, purpose: 'registration', otp }).sort({ createdAt: -1 });
     if (!record) return res.status(400).json({ success: false, message: 'Invalid or expired OTP.' });
@@ -138,33 +113,10 @@ router.post('/correct', protect, upload.fields([
       return res.status(400).json({ success: false, message: 'An application with this Voter ID is already pending review.' });
     }
 
-    if (livenessVerified !== 'true' && livenessVerified !== true) {
-      return res.status(400).json({ success: false, message: 'Liveness check (blinking) was not confirmed. Please retake your face scan.' });
-    }
-
-    let parsedDescriptor;
-    if (faceDescriptor) {
-      try {
-        parsedDescriptor = JSON.parse(faceDescriptor);
-        if (!Array.isArray(parsedDescriptor) || parsedDescriptor.length !== 128) {
-          throw new Error('bad shape');
-        }
-      } catch {
-        return res.status(400).json({ success: false, message: 'Face capture failed. Please retake your face scan and try again.' });
-      }
-    } else {
-      return res.status(400).json({ success: false, message: 'Face capture is required.' });
-    }
-
     const registration = await Registration.create({
       account: req.user._id,
       name, fatherName, motherName, address, phone, age, voterId, regEmail,
       type: 'correction',
-      faceDescriptor: parsedDescriptor,
-      livenessVerified: true,
-      livePhoto: req.files?.livePhoto?.[0]
-        ? { data: req.files.livePhoto[0].buffer, contentType: req.files.livePhoto[0].mimetype }
-        : undefined,
       identityProof: req.files?.identityProof?.[0]
         ? { data: req.files.identityProof[0].buffer, contentType: req.files.identityProof[0].mimetype }
         : undefined

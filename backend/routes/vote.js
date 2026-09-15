@@ -7,8 +7,6 @@ const Candidate = require('../models/Candidate');
 const Vote = require('../models/Vote');
 const VotingPhase = require('../models/VotingPhase');
 const { protect } = require('../middleware/auth');
-const { isFaceMatch } = require('../utils/faceMatch');
-const blockchain = require('../utils/blockchain');
 
 async function isVotingActive() {
   const phase = await VotingPhase.findOne();
@@ -29,27 +27,21 @@ router.get('/candidates', protect, async (req, res) => {
 router.get('/status', protect, async (req, res) => {
   const approvedUser = await ApprovedUser.findOne({ account: req.user._id });
   const votingActive = await isVotingActive();
-  const photoBase64 = approvedUser?.livePhoto?.data ? `data:${approvedUser.livePhoto.contentType};base64,${approvedUser.livePhoto.data.toString('base64')}` : null;
   res.json({
     success: true,
     votingActive,
     isApprovedVoter: !!approvedUser,
     hasVoted: approvedUser?.hasVoted || false,
-    uniqueCode: approvedUser ? approvedUser.uniqueCode : null,
-    faceDescriptor: approvedUser ? approvedUser.faceDescriptor : null,
-    livePhoto: photoBase64
+    uniqueCode: approvedUser ? approvedUser.uniqueCode : null
   });
 });
 
 router.post('/cast', protect, async (req, res) => {
   try {
-    const { candidateId, uniqueCode, faceDescriptor, faceImage, livenessVerified } = req.body;
+    const { candidateId, uniqueCode } = req.body;
 
-    if (!candidateId || !uniqueCode || !faceDescriptor) {
-      return res.status(400).json({ success: false, message: 'Candidate, unique code and face verification are all required.' });
-    }
-    if (livenessVerified !== true) {
-      return res.status(400).json({ success: false, message: 'Liveness check (head-turn) was not confirmed. Please retake your face scan.' });
+    if (!candidateId || !uniqueCode) {
+      return res.status(400).json({ success: false, message: 'Candidate and unique code are both required.' });
     }
 
     const approvedUser = await ApprovedUser.findOne({ account: req.user._id });
@@ -61,19 +53,6 @@ router.post('/cast', protect, async (req, res) => {
       return res.status(400).json({ success: false, message: 'Incorrect unique code.' });
     }
 
-    let liveDescriptor;
-    try {
-      liveDescriptor = Array.isArray(faceDescriptor) ? faceDescriptor : JSON.parse(faceDescriptor);
-      if (!Array.isArray(liveDescriptor) || liveDescriptor.length !== 128) throw new Error('bad shape');
-    } catch {
-      return res.status(400).json({ success: false, message: 'Face capture failed. Please retake your face scan.' });
-    }
-
-    const { isMatch, distance } = isFaceMatch(approvedUser.faceDescriptor, liveDescriptor);
-    if (!isMatch) {
-      return res.status(401).json({ success: false, message: 'Face verification failed. This does not match your registered face.' });
-    }
-
     const candidate = await Candidate.findById(candidateId);
     if (!candidate) return res.status(404).json({ success: false, message: 'Candidate not found.' });
 
@@ -81,27 +60,14 @@ router.post('/cast', protect, async (req, res) => {
       .update(`${approvedUser._id}${candidate._id}${Date.now()}${Math.random()}`)
       .digest('hex');
 
-    let faceCaptureAtVote;
-    if (faceImage && faceImage.startsWith('data:')) {
-      const [meta, base64Data] = faceImage.split(',');
-      const contentType = meta.match(/data:(.*);base64/)?.[1] || 'image/jpeg';
-      faceCaptureAtVote = { data: Buffer.from(base64Data, 'base64'), contentType };
-    }
-
     await Vote.create({
       user: approvedUser._id,
       candidate: candidate._id,
-      faceCaptureAtVote,
-      faceMatchDistance: distance,
-      livenessVerified: true,
       voteHash
     });
 
     approvedUser.hasVoted = true;
     await approvedUser.save();
-
-    blockchain.addPendingVote({ voteHash });
-    await blockchain.autoProposeAndAdminSign();
 
     res.json({ success: true, message: 'Vote cast successfully! Thank you for participating.' });
   } catch (err) {
