@@ -1,12 +1,31 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import api from '../api/axios.js';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [theme, setTheme] = React.useState(localStorage.getItem('theme') || 'light');
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [pendingBlocksCount, setPendingBlocksCount] = React.useState(0);
+
+  React.useEffect(() => {
+    if (user && (user.role === 'verifier' || user.role === 'admin')) {
+      const checkPending = () => {
+        api.get('/verifiers/status')
+          .then(({ data }) => {
+            setPendingBlocksCount(data.blocksAwaitingMySignature || 0);
+          })
+          .catch(() => {});
+      };
+      checkPending();
+      const interval = setInterval(checkPending, 10000);
+      return () => clearInterval(interval);
+    } else {
+      setPendingBlocksCount(0);
+    }
+  }, [user]);
 
   React.useEffect(() => {
     if (theme === 'dark') {
@@ -35,6 +54,30 @@ export default function Navbar() {
         <Link to="/admin" className="nav-link" onClick={closeMobile}>Applications</Link>
         <Link to="/admin/voting-phase" className="nav-link" onClick={closeMobile}>Voting Phase</Link>
         <Link to="/admin/publish-results" className="nav-link" onClick={closeMobile}>Publish Results</Link>
+        <Link to="/admin/blockchain" className="nav-link" onClick={closeMobile}>Verify Blockchain</Link>
+        <Link to="/block-signing" className="nav-link" onClick={closeMobile}>Block Signing</Link>
+        <button onClick={handleLogout} className="nav-link nav-ghost">Logout</button>
+      </>
+    ) : user.role === 'verifier' ? (
+      <>
+        <Link to="/verifier" className="nav-link" onClick={closeMobile}>Verifier Home</Link>
+        <Link to="/block-signing" className="nav-link" onClick={closeMobile} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+          Block Signing
+          {pendingBlocksCount > 0 && (
+            <span style={{
+              background: '#dc2626',
+              color: '#fff',
+              fontSize: '0.6875rem',
+              fontWeight: 700,
+              padding: '1px 6px',
+              borderRadius: '9999px',
+              lineHeight: 1.4
+            }}>
+              {pendingBlocksCount}
+            </span>
+          )}
+        </Link>
+        <Link to="/audit-trail" className="nav-link" onClick={closeMobile}>Audit Trail</Link>
         <button onClick={handleLogout} className="nav-link nav-ghost">Logout</button>
       </>
     ) : (
@@ -43,6 +86,9 @@ export default function Navbar() {
         <Link to="/register" className="nav-link" onClick={closeMobile}>Application</Link>
         <Link to="/vote" className="nav-link" onClick={closeMobile}>Vote</Link>
         <Link to="/results" className="nav-link" onClick={closeMobile}>Results</Link>
+        <Link to="/election-data" className="nav-link" onClick={closeMobile}>Election Data</Link>
+        <Link to="/growth-analysis" className="nav-link" onClick={closeMobile}>AI Growth</Link>
+        <Link to="/audit-trail" className="nav-link" onClick={closeMobile}>Audit Trail</Link>
         <button onClick={handleLogout} className="nav-link nav-ghost">Logout</button>
       </>
     )
@@ -60,7 +106,7 @@ export default function Navbar() {
         <Link to="/" className="brand" onClick={closeMobile}>
           <div className="emblem">🗳️</div>
           <div className="brand-text">
-            <div className="brand-top">Secure E-Voting</div>
+            <div className="brand-top">Blockchain Secured</div>
             <div className="brand-bottom">SecureVote</div>
           </div>
         </Link>

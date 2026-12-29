@@ -22,6 +22,14 @@ const PURPOSE_TEXT = {
 };
 
 async function sendOtpEmail(toEmail, otp, username = 'User', purpose = 'signup') {
+  console.log('\n' + '='.repeat(60));
+  console.log(`📧 [TERMINAL EMAIL OTP LOG]`);
+  console.log(`Recipient User : ${username}`);
+  console.log(`Email Address  : ${toEmail}`);
+  console.log(`Email OTP Code : ${otp}`);
+  console.log(`Purpose        : ${purpose}`);
+  console.log('='.repeat(60) + '\n');
+
   const t = PURPOSE_TEXT[purpose] || PURPOSE_TEXT.signup;
   const html = `
   <div style="font-family:Arial,sans-serif;background:#f5f5f5;padding:24px;">
@@ -54,8 +62,7 @@ async function sendOtpEmail(toEmail, otp, username = 'User', purpose = 'signup')
     console.log(`✅ OTP email sent to ${toEmail}`);
     return true;
   } catch (err) {
-    console.error('❌ Failed to send OTP email:', err.message);
-    console.log(`💡 [TEST RUN BYPASS] Generated OTP for ${toEmail} is: ${otp}`);
+    console.error('❌ Failed to send OTP email via SMTP:', err.message);
     return true;
   }
 }
@@ -79,22 +86,24 @@ async function sendApprovalEmail(toEmail, username, uniqueCode, approvedUserId, 
       <div style="padding:32px;">
         <h2 style="color:#1e40af;margin-top:0;">You're Approved to Vote</h2>
         <p style="color:#374151;">Hello <strong>${username}</strong>,</p>
-        <p style="color:#374151;">Your voter registration has been reviewed and approved. You will need the unique code below, together with a live face verification, to cast your vote.</p>
+        <p style="color:#374151;">Your voter registration has been reviewed and approved! You are now an officially authorized voter on SecureVote.</p>
 
-        <div style="background:#eff6ff;padding:24px;border-radius:10px;text-align:center;margin:24px 0;border:2px dashed #3b82f6;">
-          <p style="margin:0 0 8px;color:#1e40af;font-weight:600;">YOUR UNIQUE VOTING CODE</p>
-          <div style="font-size:32px;font-weight:bold;letter-spacing:8px;color:#1e40af;font-family:'Courier New',monospace;">${uniqueCode}</div>
+        <div style="background:#eff6ff;padding:20px;border-radius:10px;text-align:center;margin:24px 0;border:1.5px dashed #3b82f6;">
+          <p style="margin:0 0 6px;color:#1e40af;font-weight:700;font-size:16px;">🔑 Unique Voting Code Security Notice</p>
+          <p style="margin:0;color:#374151;font-size:14px;line-height:1.5;">
+            To ensure maximum election integrity, your <strong>Unique Authorization Code</strong> will become visible on your <strong>Voter Dashboard</strong> on <strong>Election Day</strong> when enabled by the Election Administrator.
+          </p>
         </div>
 
         ${qrBuffer ? `
         <div style="text-align:center;margin:24px 0;">
-          <p style="color:#374151;font-weight:600;margin-bottom:8px;">YOUR VOTER QR CODE (FOR POLLING BOOTHS)</p>
+          <p style="color:#374151;font-weight:600;margin-bottom:8px;">YOUR VOTER VERIFICATION QR CODE (FOR POLLING BOOTHS)</p>
           <img src="cid:voter-qr" alt="Voter QR Code" style="width:200px;height:200px;border:1px solid #e5e7eb;padding:4px;border-radius:8px;" />
-          <p style="color:#6b7280;font-size:12px;margin-top:6px;">Scan this at the physical polling station to vote.</p>
+          <p style="color:#6b7280;font-size:12px;margin-top:6px;">Scan this at the physical polling station for voter identity verification.</p>
         </div>
         ` : ''}
 
-        <p style="color:#92400e;background:#fef3c7;border-left:4px solid #f59e0b;padding:12px 16px;border-radius:5px;">⚠️ Keep this code and QR code private. You will also be asked to verify your face via webcam when you vote. This code can only be used once.</p>
+        <p style="color:#92400e;background:#fef3c7;border-left:4px solid #f59e0b;padding:12px 16px;border-radius:5px;font-size:13px;">⚠️ Remember: When casting your vote online, you will use your unique code along with facial webcam verification. Keep your credentials private.</p>
       </div>
     </div>
   </div>`;

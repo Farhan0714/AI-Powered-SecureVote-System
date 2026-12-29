@@ -30,7 +30,13 @@ export default function Results() {
   const { result } = data;
   return (
     <div>
-      <h1>Official Election Results</h1>
+      <div style={{ marginBottom: 'var(--space-6)' }}>
+        <h1>📊 Official Election Results</h1>
+        <div style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--primary-800)', marginTop: 'var(--space-1)' }}>
+          {result.electionName || 'General Assembly Election'}
+          {result.totalSeats ? <span style={{ fontSize: '0.9375rem', fontWeight: 500, color: 'var(--gray-500)', marginLeft: 'var(--space-3)' }}>({result.totalSeats} Total Seats)</span> : null}
+        </div>
+      </div>
       <div className="card">
         <div className="stats-row" style={{ marginBottom: 'var(--space-6)' }}>
           <div><strong>Total Votes Cast:</strong><br />{result.totalVotes.toLocaleString()}</div>

@@ -19,11 +19,7 @@ export default function ForgotPassword() {
     setError(''); setLoading(true);
     try {
       const { data } = await api.post('/auth/forgot-password/send-otp', { email });
-      if (data.devBypassOtp) {
-        setInfo(`OTP sent. [Dev Mode Bypass]: Use OTP code: ${data.devBypassOtp}`);
-      } else {
-        setInfo('OTP sent to your registered email.');
-      }
+      setInfo(data.message || 'OTP sent to your registered email.');
       setStep('otp');
     } catch (err) { setError(err.response?.data?.message || 'Failed.'); }
     finally { setLoading(false); }
@@ -56,7 +52,7 @@ export default function ForgotPassword() {
   return (
     <div className="forgot-container">
       <div className="forgot-card">
-        <div className="card-icon">🔐</div>
+        <div className="card-icon"></div>
         <h2 className="forgot-title">Reset Your Password</h2>
         <Alert type="error">{error}</Alert>
         <Alert type="info">{info}</Alert>

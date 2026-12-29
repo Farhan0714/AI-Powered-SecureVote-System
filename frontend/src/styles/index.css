@@ -67,9 +67,9 @@
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
-  --space-2.5: 0.625rem;
+  --space-2-5: 0.625rem;
   --space-3: 0.75rem;
-  --space-3.5: 0.875rem;
+  --space-3-5: 0.875rem;
   --space-4: 1rem;
   --space-5: 1.25rem;
   --space-6: 1.5rem;
@@ -620,7 +620,7 @@ form input[type="file"] {
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
-  padding: var(--space-3.5) var(--space-4);
+  padding: var(--space-3-5) var(--space-4);
   border-radius: var(--radius-lg);
   margin-bottom: var(--space-4);
   font-size: 0.875rem;
@@ -730,7 +730,7 @@ form input[type="file"] {
 .status-badge {
   display: inline-flex;
   align-items: center;
-  padding: var(--space-1) var(--space-2.5);
+  padding: var(--space-1) var(--space-2-5);
   border-radius: var(--radius-full);
   font-size: 0.6563rem;
   font-weight: 700;
@@ -794,7 +794,7 @@ form input[type="file"] {
   background: var(--glass-bg-strong);
   backdrop-filter: blur(10px);
   border: 1px solid var(--border-main);
-  padding: var(--space-2.5) var(--space-5);
+  padding: var(--space-2-5) var(--space-5);
   border-radius: var(--radius-full);
   box-shadow: var(--shadow-sm);
   margin-bottom: var(--space-8);
@@ -1507,7 +1507,7 @@ form input[type="file"] {
 .chatbot-header {
   background: var(--grad-brand);
   color: #fff;
-  padding: var(--space-3.5) var(--space-4);
+  padding: var(--space-3-5) var(--space-4);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1537,7 +1537,7 @@ form input[type="file"] {
 }
 
 .chat-bubble {
-  padding: var(--space-2.5) var(--space-3.5);
+  padding: var(--space-2-5) var(--space-3-5);
   border-radius: var(--radius-lg);
   font-size: 0.875rem;
   max-width: 85%;
@@ -1574,7 +1574,7 @@ form input[type="file"] {
   flex: 1;
   border: 1px solid var(--border-main);
   border-radius: var(--radius-full);
-  padding: var(--space-2.5) var(--space-3.5);
+  padding: var(--space-2-5) var(--space-3-5);
   font-size: 0.875rem;
   outline: none;
   transition: border-color var(--transition-fast);
@@ -1708,4 +1708,184 @@ form input[type="file"] {
 
 .page-container > .container > div {
   animation: fade-up 350ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Refreshed UI Polish & Analytics Components (Light & Dark Themes) ── */
+.card {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-main);
+  box-shadow: var(--shadow-md);
+  transition: transform var(--transition-normal), box-shadow var(--transition-normal), border-color var(--transition-normal);
+}
+
+.card:hover {
+  box-shadow: var(--shadow-lg);
+}
+
+.page-header-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  margin-bottom: var(--space-6);
+  border-radius: var(--radius-xl);
+  background: var(--navbar-bg);
+  color: #ffffff;
+  box-shadow: var(--shadow-glow);
+}
+
+.page-header-banner h1 {
+  color: #ffffff;
+  margin-bottom: var(--space-1);
+}
+
+.page-header-banner p {
+  color: rgba(255, 255, 255, 0.84);
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.header-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.kpi-card {
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--border-main);
+  border-left: 4px solid var(--primary-500);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-5);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.kpi-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gray-500);
+}
+
+.kpi-value {
+  font-family: 'Sora', 'Inter', sans-serif;
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--text-title);
+  line-height: 1.2;
+}
+
+.kpi-sub {
+  font-size: 0.8125rem;
+  color: var(--gray-500);
+}
+
+.analytics-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.analytics-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--space-6);
+  margin-top: var(--space-4);
+}
+
+.chart-panel {
+  background: var(--gray-50);
+  border: 1px solid var(--border-main);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-5);
+}
+
+.chart-panel h3 {
+  font-size: 1.0625rem;
+  margin-bottom: var(--space-3);
+}
+
+.badge-primary {
+  background: var(--primary-100);
+  color: var(--primary-800);
+  border: 1px solid var(--primary-200);
+}
+
+.badge-info {
+  background: var(--info-light);
+  color: #0369a1;
+  border: 1px solid rgba(14, 165, 233, 0.3);
+}
+
+.badge-success {
+  background: var(--success-light);
+  color: #047857;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.badge-error {
+  background: var(--error-light);
+  color: var(--error-700);
+  border: 1px solid rgba(225, 29, 72, 0.3);
+}
+
+.dark-theme .badge-primary {
+  background: rgba(139, 92, 246, 0.2);
+  color: #ddd6fe;
+  border-color: rgba(167, 139, 250, 0.35);
+}
+
+.dark-theme .badge-info {
+  background: rgba(14, 165, 233, 0.2);
+  color: #7dd3fc;
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.dark-theme .badge-success {
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+.dark-theme .badge-error {
+  background: rgba(225, 29, 72, 0.2);
+  color: #fda4af;
+  border-color: rgba(251, 113, 133, 0.35);
+}
+
+.dark-theme .recharts-cartesian-axis-tick-value,
+.dark-theme .recharts-legend-item-text {
+  fill: var(--gray-600) !important;
+  color: var(--gray-600) !important;
+}
+
+@media (max-width: 768px) {
+  .page-header-banner {
+    padding: var(--space-5);
+  }
+  .analytics-charts-grid {
+    grid-template-columns: 1fr;
+  }
 }

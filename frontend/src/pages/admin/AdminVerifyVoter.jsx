@@ -49,11 +49,11 @@ export default function AdminVerifyVoter() {
     if (faceCapture && faceCapture.descriptor && voter?.faceDescriptor) {
       const dist = getEuclideanDistance(faceCapture.descriptor, voter.faceDescriptor);
       setMatchDistance(dist);
-      const match = dist < 0.6;
+      const match = dist <= 0.45;
       setFaceMatchOk(match);
       setIsFaceVerified(match);
       if (!match) {
-        setError('❌ Face Match Failed! This person does not match the registered voter profile.');
+        setError(`❌ Face Match Failed! Distance ${dist.toFixed(3)} exceeds threshold 0.450 — this person does not match the registered voter profile.`);
       } else {
         setError('');
       }

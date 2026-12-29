@@ -23,12 +23,21 @@ console.log(`🧠 Chatbot intent classifier trained on ${intents.length} intents
 function classifyWithConfidence(text) {
   const classifications = classifier.getClassifications(text);
   if (!classifications.length) return { tag: 'fallback', confidence: 0 };
-  const maxVal = Math.max(...classifications.map(c => c.value));
-  const expScores = classifications.map(c => Math.exp(c.value - maxVal));
-  const sumExp = expScores.reduce((a, b) => a + b, 0);
-  const ranked = classifications
-    .map((c, i) => ({ tag: c.label, confidence: expScores[i] / sumExp }))
-    .sort((a, b) => b.confidence - a.confidence);
+  const minVal = Math.min(...classifications.map(c => c.value));
+  let ranked;
+  if (minVal >= 0) {
+    const sumVal = classifications.reduce((acc, c) => acc + c.value, 0);
+    ranked = classifications
+      .map(c => ({ tag: c.label, confidence: sumVal > 0 ? c.value / sumVal : 0 }))
+      .sort((a, b) => b.confidence - a.confidence);
+  } else {
+    const maxVal = Math.max(...classifications.map(c => c.value));
+    const expScores = classifications.map(c => Math.exp(c.value - maxVal));
+    const sumExp = expScores.reduce((a, b) => a + b, 0);
+    ranked = classifications
+      .map((c, i) => ({ tag: c.label, confidence: expScores[i] / sumExp }))
+      .sort((a, b) => b.confidence - a.confidence);
+  }
   return ranked[0];
 }
 
@@ -52,7 +61,12 @@ const STATIC_RESPONSES = {
   unique_code_info: "Your unique voting code is a 6-character alphanumeric code emailed to you (and shown on your Dashboard) once the admin approves your voter registration. You'll need it, along with a live face scan, to cast your vote. Keep it private — it can only be used once.",
   face_verification_help: "Face verification compares a live webcam scan against the face captured during your registration, using an on-device face-recognition model — no photo ever leaves your browser unprocessed; only a mathematical descriptor (not the raw image) is sent for comparison at registration and voting time. If it's failing, make sure you're in good lighting and centered in frame, and that you allowed camera access.",
   blockchain_info: "Every cast vote is anonymized and hashed, then chained together using a proof-of-work blockchain, so once recorded a vote can't be silently altered — changing any past vote would break every hash link after it. To keep results confidential until official publication, the blockchain's contents aren't browsable by anyone, including admins.",
-  password_help: "You can reset your password from the **Forgot Password** link on the Login page. You'll verify an OTP sent to your registered email, then set a new password."
+  password_help: "You can reset your password from the **Forgot Password** link on the Login page. You'll verify an OTP sent to your registered email, then set a new password.",
+  evm_vvpat_info: "**EVM (Electronic Voting Machine)** records votes electronically, while **VVPAT (Voter Verifiable Paper Audit Trail)** prints a paper slip visible for ~7 seconds so voters can verify their vote was recorded for the chosen candidate. On SecureVote, votes are instead secured using SHA-256 Proof-of-Work blockchain blocks and RSA-2048 multi-signature consensus.",
+  eci_info: "The **Election Commission of India (ECI)** is an autonomous constitutional authority under Article 324 responsible for administering free and fair Lok Sabha, Rajya Sabha, State Legislative Assembly, and Presidential/Vice-Presidential elections in India.",
+  mcc_info: "The **Model Code of Conduct (MCC)** is a set of guidelines issued by the Election Commission for political parties and candidates during elections. It takes effect when election dates are announced and governs campaign speeches, polling-day conduct, and misuse of government machinery.",
+  nota_info: "**NOTA (None of the Above)** allows a voter to formally register a vote of dissent without choosing any contesting candidate. Even if NOTA receives the highest count, the candidate with the next highest valid votes is declared elected under current Indian election rules.",
+  voter_eligibility: "Under Article 326 of the Indian Constitution, any citizen of India aged **18 years or older** on the qualifying date, ordinarily resident in a constituency, and not otherwise disqualified by law is eligible to register as a voter."
 };
 
 async function handleRegistrationStatus(user) {
@@ -60,6 +74,7 @@ async function handleRegistrationStatus(user) {
   const registration = await Registration.findOne({ account: user._id }).sort({ createdAt: -1 }).select('status adminComment');
   if (!registration) return "I don't see a voter registration submitted yet on your account. You can start one from the **Application** page on your Dashboard.";
   if (registration.status === 'pending') return "Your voter registration is currently **pending** admin review. You'll be notified by email once it's approved.";
+  if (registration.status === 'admin_approved') return "Your voter registration has received **preliminary Admin approval** and is awaiting final **Verifier** consensus authorization.";
   if (registration.status === 'approved') return "Good news — your voter registration is **approved**! Check your Dashboard for your unique voting code, or your email for the code we sent you.";
   return `Your registration was **rejected**.${registration.adminComment ? ` Admin note: "${registration.adminComment}"` : ''} You may be able to contact the election admin for details.`;
 }
@@ -170,7 +185,12 @@ async function buildRAGContext(user) {
     { id: 'guide_voting', title: 'How to Vote / Voting Page Navigation Guide', content: "To cast your vote, go to the 'Vote' page in the navbar (available to approved voters): 1. Choose your preferred candidate. 2. Enter your unique 6-character voting code shown on your Dashboard or sent to your email. 3. Scan your face live with the webcam face verification. 4. Confirm and submit. Your vote is anonymized, hashed, and recorded on the blockchain." },
     { id: 'guide_results', title: 'Election Results Page Guide', content: "The 'Results' page displays the final vote counts and turnout once the election is concluded. Results are published by the admin after the voting phase ends. If results are not published yet, the page will state so." },
     { id: 'guide_insights', title: 'AI Growth Insights / Election Data Page Guide', content: "The 'Election Data' (or 'AI Growth Insights') page lets you analyze past election outcomes, vote shares, and turnout. You can select a state (like All India) and request an AI-powered evaluation of sector-wise growth indicators (GDP, health, education, infrastructure, employment) comparing different years and governments." },
-    { id: 'guide_audit_trail', title: 'Audit Trail / Blockchain integrity verification Guide', content: "The Audit Trail page lists the blockchain block-by-block integrity details, displaying the block indices, previous hashes, current hashes, timestamp, and proof-of-work values. This lets any user verify that the records have not been tampered with." }
+    { id: 'guide_audit_trail', title: 'Audit Trail / Blockchain integrity verification Guide', content: "The Audit Trail page lists the blockchain block-by-block integrity details, displaying the block indices, previous hashes, current hashes, timestamp, and proof-of-work values. This lets any user verify that the records have not been tampered with." },
+    { id: 'general_evm_vvpat', title: 'EVM and VVPAT (General Election Knowledge)', content: STATIC_RESPONSES.evm_vvpat_info },
+    { id: 'general_eci', title: 'Election Commission of India (ECI)', content: STATIC_RESPONSES.eci_info },
+    { id: 'general_mcc', title: 'Model Code of Conduct (MCC)', content: STATIC_RESPONSES.mcc_info },
+    { id: 'general_nota', title: 'NOTA - None of the Above', content: STATIC_RESPONSES.nota_info },
+    { id: 'general_voter_eligibility', title: 'Voter Eligibility Criteria in India', content: STATIC_RESPONSES.voter_eligibility }
   ];
 
   try {
@@ -180,7 +200,7 @@ async function buildRAGContext(user) {
       docs.push({
         id: `candidate_${c._id}`,
         title: `Candidate: ${c.name} (${c.party || 'Independent'})`,
-        content: `Candidate Name: ${c.name}, Party: ${c.party || 'Independent'}, Symbol: ${c.symbol || 'None'}. Description: ${c.description || 'No description available.'}`
+        content: `Candidate Name: ${c.name}, Party: ${c.party || 'Independent'}, Symbol: ${c.symbol || 'None'}. Manifesto Summary: ${c.manifestoSummary || c.description || 'No description available.'}`
       });
     });
 

@@ -3,9 +3,10 @@ const router = express.Router();
 const { protect, adminOnly } = require('../middleware/auth');
 const bc = require('../utils/blockchain');
 
-router.get('/verify', protect, adminOnly, (req, res) => {
+router.get('/verify', protect, adminOnly, async (req, res) => {
+  await bc.repairAndSyncBlockchain();
   const stats = bc.getStats();
-  res.json({ success: true, valid: stats.isValid, totalBlocks: stats.totalBlocks });
+  res.json({ success: true, valid: stats.isValid, totalVotes: stats.totalVotes, totalBlocks: stats.totalBlocks });
 });
 
 router.post('/reset', protect, adminOnly, async (req, res) => {

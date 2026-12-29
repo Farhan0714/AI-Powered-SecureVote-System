@@ -31,12 +31,8 @@ export default function AdminDashboard() {
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-6)', flexWrap: 'wrap', gap: 'var(--space-4)', background: 'linear-gradient(135deg, var(--primary-900), var(--primary-700))', padding: 'var(--space-6)', borderRadius: 'var(--radius-lg)', color: '#fff' }}>
         <div>
-          <h1 style={{ color: '#fff', margin: 0 }}>🛡️ Admin Panel</h1>
+          <h1 style={{ color: '#fff', margin: 0 }}>Admin Panel</h1>
           <p style={{ color: 'rgba(255,255,255,0.75)', margin: 'var(--space-1) 0 0 0', fontSize: '0.9375rem' }}>Review voter registrations and oversee election phases</p>
-        </div>
-        <div className="admin-links" style={{ margin: 0, display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
-          <Link to="/admin/voting-phase" className="btn btn-secondary btn-sm" style={{ background: 'rgba(255,255,255,0.15)', color: '#fff', border: 'none' }}>⚙️ Voting Phase</Link>
-          <Link to="/admin/publish-results" className="btn btn-secondary btn-sm" style={{ background: 'rgba(255,255,255,0.15)', color: '#fff', border: 'none' }}>📢 Publish Results</Link>
         </div>
       </div>
 
@@ -61,7 +57,7 @@ export default function AdminDashboard() {
             <div style={{ fontSize: '0.875rem', color: 'var(--gray-500)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>New Registrations</div>
             <h2 style={{ fontSize: '2.25rem', fontWeight: 800, color: 'var(--gray-800)', margin: 'var(--space-1) 0 0 0' }}>{pendingCounts.new} <span style={{ fontSize: '0.875rem', fontWeight: 500, color: 'var(--gray-400)' }}>pending</span></h2>
           </div>
-          <div style={{ fontSize: '2.5rem', opacity: 0.8 }}>🗳️</div>
+          <div style={{ fontSize: '2.5rem', opacity: 0.8 }}></div>
         </div>
 
         <div
@@ -84,7 +80,7 @@ export default function AdminDashboard() {
             <div style={{ fontSize: '0.875rem', color: 'var(--gray-500)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Correction Requests</div>
             <h2 style={{ fontSize: '2.25rem', fontWeight: 800, color: 'var(--gray-800)', margin: 'var(--space-1) 0 0 0' }}>{pendingCounts.correction} <span style={{ fontSize: '0.875rem', fontWeight: 500, color: 'var(--gray-400)' }}>pending</span></h2>
           </div>
-          <div style={{ fontSize: '2.5rem', opacity: 0.8 }}>📝</div>
+          <div style={{ fontSize: '2.5rem', opacity: 0.8 }}></div>
         </div>
 
         <div
@@ -107,22 +103,23 @@ export default function AdminDashboard() {
             <div style={{ fontSize: '0.875rem', color: 'var(--gray-500)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Deletion Requests</div>
             <h2 style={{ fontSize: '2.25rem', fontWeight: 800, color: 'var(--gray-800)', margin: 'var(--space-1) 0 0 0' }}>{pendingCounts.deletion} <span style={{ fontSize: '0.875rem', fontWeight: 500, color: 'var(--gray-400)' }}>pending</span></h2>
           </div>
-          <div style={{ fontSize: '2.5rem', opacity: 0.8 }}>❌</div>
+          <div style={{ fontSize: '2.5rem', opacity: 0.8 }}></div>
         </div>
       </div>
 
       <div className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-4)', flexWrap: 'wrap', gap: 'var(--space-2)' }}>
           <h3 style={{ margin: 0, textTransform: 'capitalize' }}>
-            {typeFilter === 'new' ? '🆕 New Registration Applications' : typeFilter === 'correction' ? '✏️ Correction Applications' : '❌ Deletion Applications'}
+            {typeFilter === 'new' ? 'New Registration Applications' : typeFilter === 'correction' ? 'Correction Applications' : 'Deletion Applications'}
           </h3>
           <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
-            <div className="form-group" style={{ margin: 0, width: '180px' }}>
+            <div className="form-group" style={{ margin: 0, width: '240px' }}>
               <select className="form-select" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
-                <option value="pending">⏳ Pending Review</option>
-                <option value="approved">✅ Approved</option>
-                <option value="rejected">❌ Rejected</option>
-                <option value="">📁 All Statuses</option>
+                <option value="pending">Pending Admin Review</option>
+                <option value="admin_approved">Admin Approved (Pending Verifiers)</option>
+                <option value="approved">Fully Approved</option>
+                <option value="rejected">Rejected</option>
+                <option value="">All Statuses</option>
               </select>
             </div>
           </div>

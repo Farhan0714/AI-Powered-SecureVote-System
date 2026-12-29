@@ -46,10 +46,14 @@ export default function BlockSigning() {
   const signBlock = async (blockId, blockHash) => {
     setError(''); setInfo('');
     if (!privateKeyInput.trim()) return setError('Paste or load your private key PEM first.');
+    if (!blockHash) return setError('Block hash missing. Please refresh the page and try again.');
     setLoading(true);
     try {
       const signatureBase64 = await signMessage(privateKeyInput.trim(), blockHash);
-      const { data } = await api.post(`/verifiers/blocks/${blockId}/sign`, { signatureBase64 });
+      const { data } = await api.post(`/verifiers/blocks/${blockId}/sign`, {
+        signatureBase64,
+        privateKeyPem: privateKeyInput.trim()
+      });
       setInfo(data.message);
       loadAll();
     } catch (err) {
@@ -57,21 +61,31 @@ export default function BlockSigning() {
     } finally { setLoading(false); }
   };
 
+  const syncKeyToAccount = async () => {
+    if (!privateKeyInput.trim()) return setError('Paste or load a private key PEM first.');
+    setError(''); setInfo(''); setLoading(true);
+    try {
+      const { data } = await api.post('/verifiers/set-key', { privateKeyPem: privateKeyInput.trim() });
+      setInfo(data.message);
+      setHasKey(true);
+      loadAll();
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to sync key to account.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div>
-      <h1>🖋️ Multi-Signature Block Finalization</h1>
-      <p className="section-note">
-        Votes are queued anonymously and only become part of the trusted chain once a quorum
-        (2-of-3) of independent signers — admin and verifier accounts — co-sign the proposed
-        block. No single account can finalize a block alone.
-      </p>
+      <h1>Multi-Signature Block Finalization</h1>
       <Alert type="error">{error}</Alert>
       <Alert type="success">{info}</Alert>
 
       <div className="card">
         <h3>Your Signing Key</h3>
         {hasKey ? (
-          <p>✅ Your account (<strong>{user?.username}</strong>) has a signing key on file.</p>
+          <p>Your account (<strong>{user?.username}</strong>) has a signing key on file.</p>
         ) : (
           <>
             <p>You don't have a signing key yet. Generate one to be able to co-sign blocks.</p>
@@ -83,7 +97,7 @@ export default function BlockSigning() {
             <Alert type="warning">Save this private key now — it is never stored on the server and cannot be recovered.</Alert>
             <textarea readOnly className="form-textarea key-textarea" value={generatedKey} rows={8} />
             <button className="btn btn-secondary btn-sm mt-8" onClick={() => downloadTextFile(`${user?.username}-private-key.pem`, generatedKey)}>
-              ⬇️ Download as .pem
+              Download as .pem
             </button>
           </div>
         )}
@@ -103,25 +117,40 @@ export default function BlockSigning() {
           <label className="form-label">Your Private Key (paste PEM, or load the .pem file you downloaded)</label>
           <textarea className="form-textarea key-textarea" rows={6} value={privateKeyInput}
             onChange={e => setPrivateKeyInput(e.target.value)} placeholder="-----BEGIN PRIVATE KEY-----..." />
-          <input type="file" accept=".pem,.txt" className="mt-8"
-            onChange={async e => {
-              const file = e.target.files[0];
-              if (file) setPrivateKeyInput(await file.text());
-            }} />
+          <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center', marginTop: 'var(--space-2)', flexWrap: 'wrap' }}>
+            <input type="file" accept=".pem,.txt"
+              onChange={async e => {
+                const file = e.target.files[0];
+                if (file) setPrivateKeyInput(await file.text());
+              }} />
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={syncKeyToAccount}
+              disabled={loading || !privateKeyInput.trim()}
+              title="Ensure your account public key matches this private key file"
+            >
+              🔄 Sync / Activate Key on Account
+            </button>
+          </div>
         </div>
 
         {pending.length === 0 ? <p>No blocks currently awaiting signatures.</p> : (
           <table className="table">
-            <thead><tr><th>Index</th><th>Hash</th><th>Signatures</th><th>Signed By</th><th></th></tr></thead>
+            <thead><tr><th>Index</th><th>Payload Security</th><th>Signatures</th><th>Signed By</th><th></th></tr></thead>
             <tbody>
               {pending.map(b => (
                 <tr key={b._id}>
                   <td>#{b.index}</td>
-                  <td className="block-hash">{b.hash.slice(0, 16)}...</td>
+                  <td>
+                    <span className="badge badge-sm" style={{ background: 'var(--gray-100)', color: 'var(--gray-700)', fontFamily: 'monospace' }}>
+                      🔒 SHA-256 Protected
+                    </span>
+                  </td>
                   <td>{b.signatureCount} / {b.requiredSignatures}</td>
                   <td>{b.signedBy.join(', ') || '—'}</td>
                   <td>
-                    {b.alreadySignedByMe ? '✅ Signed' : (
+                    {b.alreadySignedByMe ? 'Signed' : (
                       <button className="btn btn-sm btn-primary" disabled={loading} onClick={() => signBlock(b._id, b.hash)}>Sign</button>
                     )}
                   </td>

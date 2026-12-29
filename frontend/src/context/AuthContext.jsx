@@ -20,8 +20,11 @@ export function AuthProvider({ children }) {
 
   useEffect(() => { refreshUser(); }, []);
 
-  const login = async (username, password) => {
-    const { data } = await api.post('/auth/login', { username, password });
+  const login = async (username, password, totpToken) => {
+    const { data } = await api.post('/auth/login', { username, password, totpToken });
+    if (data.mfaRequired) {
+      return data;
+    }
     if (data.token) {
       localStorage.setItem('token', data.token);
     }

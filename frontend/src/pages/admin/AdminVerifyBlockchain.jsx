@@ -23,12 +23,9 @@ export default function AdminVerifyBlockchain() {
 
       <div className="card" style={{ maxWidth: '640px', padding: 'var(--space-6) var(--space-8)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', marginBottom: 'var(--space-4)' }}>
-          <span style={{ fontSize: '2.25rem' }}>🔗</span>
+          <span style={{ fontSize: '2.25rem' }}></span>
           <h2 style={{ margin: 0 }}>Blockchain Integrity Ledger</h2>
         </div>
-        <p className="section-note" style={{ background: '#f8fafc', padding: 'var(--space-4)', borderLeft: '4px solid var(--primary-500)', color: 'var(--gray-600)', marginBottom: 'var(--space-6)' }}>
-          Verify the cryptographic ledger block chains. SecureVote chains vote transactions anonymously using sha256. Running verification executes proof checks on all finalized blocks to guarantee tamper-resistance.
-        </p>
 
         <Alert type="error">{error}</Alert>
 
@@ -48,30 +45,19 @@ export default function AdminVerifyBlockchain() {
               </strong>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 'var(--space-3)' }}>
-              <div style={{ background: '#fff', padding: 'var(--space-3)', borderRadius: 'var(--radius-md)', border: '1px solid var(--gray-100)' }}>
-                <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--gray-400)', fontWeight: 600, display: 'block' }}>Total Block Count</span>
-                <span style={{ fontSize: '1.125rem', fontWeight: 800, color: 'var(--gray-800)' }}>{result.totalBlocks} Blocks</span>
-              </div>
-              <div style={{ background: '#fff', padding: 'var(--space-3)', borderRadius: 'var(--radius-md)', border: '1px solid var(--gray-100)' }}>
-                <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--gray-400)', fontWeight: 600, display: 'block' }}>Verified Votes</span>
-                <span style={{ fontSize: '1.125rem', fontWeight: 800, color: 'var(--gray-800)' }}>{result.totalVotes} Votes</span>
-              </div>
-              <div style={{ background: '#fff', padding: 'var(--space-3)', borderRadius: 'var(--radius-md)', border: '1px solid var(--gray-100)' }}>
-                <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--gray-400)', fontWeight: 600, display: 'block' }}>Unmined Transactions</span>
-                <span style={{ fontSize: '1.125rem', fontWeight: 800, color: 'var(--gray-800)' }}>{result.pendingVotesQueued} queued</span>
+            <div style={{ display: 'flex', justifyContent: 'center' }}>
+              <div style={{ background: '#fff', padding: 'var(--space-4) var(--space-8)', borderRadius: 'var(--radius-md)', border: '1px solid var(--gray-200)', textAlign: 'center', minWidth: '220px' }}>
+                <span style={{ fontSize: '0.8125rem', textTransform: 'uppercase', color: 'var(--gray-400)', fontWeight: 700, display: 'block', letterSpacing: '0.05em' }}>Verified Votes</span>
+                <span style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--primary-700)' }}>{result.totalVotes} Votes</span>
               </div>
             </div>
           </div>
         )}
 
         <div className="flex gap-3">
-          <button className="btn btn-primary" onClick={verify} disabled={loading} style={{ flex: 1 }}>
-            {loading ? 'Executing Ledger Audits...' : '🔍 Scan & Verify Ledger'}
+          <button className="btn btn-primary" onClick={verify} disabled={loading} style={{ width: '100%', padding: 'var(--space-3)' }}>
+            {loading ? 'Executing Ledger Audits...' : 'Scan & Verify Ledger'}
           </button>
-          <Link to="/block-signing" className="btn btn-secondary" style={{ flex: 1, textAlign: 'center' }}>
-            🖋️ Block Signing
-          </Link>
         </div>
       </div>
     </div>

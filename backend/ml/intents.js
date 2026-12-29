@@ -187,5 +187,47 @@ module.exports = [
       'how to change password', 'update password',
       'password recovery', 'reset account password'
     ]
+  },
+  {
+    tag: 'evm_vvpat_info',
+    patterns: [
+      'what is EVM', 'what is VVPAT', 'how does EVM work',
+      'explain EVM and VVPAT', 'electronic voting machine',
+      'voter verifiable paper audit trail', 'is EVM tamper proof',
+      'difference between EVM and blockchain voting', 'how VVPAT works'
+    ]
+  },
+  {
+    tag: 'eci_info',
+    patterns: [
+      'what is ECI', 'Election Commission of India', 'role of election commission',
+      'who conducts elections in India', 'what does ECI do',
+      'election commission powers', 'chief election commissioner'
+    ]
+  },
+  {
+    tag: 'mcc_info',
+    patterns: [
+      'what is Model Code of Conduct', 'what is MCC', 'election code of conduct',
+      'rules during elections', 'MCC guidelines',
+      'when does model code of conduct apply', 'election campaign rules'
+    ]
+  },
+  {
+    tag: 'nota_info',
+    patterns: [
+      'what is NOTA', 'None of the Above', 'how does NOTA work',
+      'can I vote NOTA', 'what happens if NOTA wins',
+      'meaning of NOTA in elections', 'purpose of NOTA'
+    ]
+  },
+  {
+    tag: 'voter_eligibility',
+    patterns: [
+      'who is eligible to vote', 'voter eligibility criteria',
+      'minimum age to vote', 'can I vote at 18',
+      'eligibility for voter registration', 'who can vote in India',
+      'requirements to become a voter', 'am I eligible to vote'
+    ]
   }
 ];

@@ -21,36 +21,14 @@ export default function Footer() {
           </div>
 
           <div className="footer-col">
-            <h4>Platform</h4>
-            <Link to="/election-data">Election Data</Link>
-            <Link to="/growth-analysis">Growth Insights</Link>
-            <Link to="/results">Official Results</Link>
-            <Link to="/audit-trail">Audit Trail</Link>
-          </div>
-
-          <div className="footer-col">
             <h4>Account</h4>
             <Link to="/signup">Create Account</Link>
             <Link to="/login">Sign In</Link>
             <Link to="/register">Voter Application</Link>
             <Link to="/vote">Cast Vote</Link>
           </div>
-
-          <div className="footer-col">
-            <h4>Security</h4>
-            <div className="footer-chips">
-              <span>🔗 SHA-256 Chain</span>
-              <span>🖋️ 2-of-3 Multi-sig</span>
-              <span>😀 Face Verification</span>
-              <span>🔐 OTP Verified</span>
-            </div>
-          </div>
         </div>
 
-        <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} SecureVote — MERN Blockchain Voting Platform</span>
-          <span>Made with ❤️ for transparent democracy</span>
-        </div>
       </div>
     </footer>
   );

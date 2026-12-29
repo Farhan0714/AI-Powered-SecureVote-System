@@ -9,7 +9,7 @@ function getClient() {
   return genAI;
 }
 
-const MODEL_NAME = 'gemini-3.5-flash';
+const MODEL_NAME = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 
 async function askGemini(systemInstruction, userPrompt) {
   const client = getClient();

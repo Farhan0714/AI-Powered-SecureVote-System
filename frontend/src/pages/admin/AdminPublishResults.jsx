@@ -29,10 +29,6 @@ export default function AdminPublishResults() {
       <Link to="/admin" style={{ fontSize: '0.875rem', color: 'var(--gray-500)', marginBottom: 'var(--space-4)', display: 'inline-block' }}>← Back to Admin</Link>
       <div className="card" style={{ maxWidth: '560px' }}>
         <h2>Publish Election Results</h2>
-        <p className="section-note">
-          For transparency, vote counts are never shown to the admin. Once the voting phase has been
-          turned OFF, you can publish results directly to voters without seeing the tally yourself.
-        </p>
         <Alert type="error">{error}</Alert>
         <Alert type="success">{info}</Alert>
 
@@ -55,6 +51,16 @@ export default function AdminPublishResults() {
         ) : (
           <Alert type="info">Results have already been published. Voters can view them on the Results page.</Alert>
         )}
+
+        <div style={{ marginTop: 'var(--space-6)', paddingTop: 'var(--space-4)', borderTop: '1px solid var(--gray-200)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <button
+            type="button"
+            onClick={() => window.open('/api/admin/elections/export-csv', '_blank')}
+            className="btn btn-secondary btn-sm"
+          >
+            Export Election Data (CSV)
+          </button>
+        </div>
       </div>
     </div>
   );

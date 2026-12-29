@@ -10,10 +10,10 @@ const registrationRoutes = require('./routes/registration');
 const adminRoutes = require('./routes/admin');
 const voteRoutes = require('./routes/vote');
 const blockchainRoutes = require('./routes/blockchain');
-const chatbotRoutes = require('./routes/chatbot');
 const electionRoutes = require('./routes/election');
 const verifierRoutes = require('./routes/verifiers');
 const publicRoutes = require('./routes/public');
+const chatbotRoutes = require('./routes/chatbot');
 
 const app = express();
 
@@ -48,10 +48,11 @@ app.use('/api/registration', registrationRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/vote', voteRoutes);
 app.use('/api/blockchain', blockchainRoutes);
-app.use('/api/chatbot', chatbotRoutes);
 app.use('/api/election', electionRoutes);
 app.use('/api/verifiers', verifierRoutes);
+app.use('/api/verifier', verifierRoutes);
 app.use('/api/public', publicRoutes);
+app.use('/api/chatbot', chatbotRoutes);
 
 const path = require('path');
 const fs = require('fs');

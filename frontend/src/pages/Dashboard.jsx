@@ -8,6 +8,7 @@ export default function Dashboard() {
   const [registration, setRegistration] = useState(null);
   const [approvedUser, setApprovedUser] = useState(null);
   const [voteStatus, setVoteStatus] = useState(null);
+  const [chain, setChain] = useState([]);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
@@ -17,6 +18,7 @@ export default function Dashboard() {
       setApprovedUser(data.approvedUser);
     }).catch(() => {});
     api.get('/vote/status').then(({ data }) => setVoteStatus(data)).catch(() => {});
+    api.get('/public/chain').then(({ data }) => setChain(data.chain)).catch(() => {});
   };
 
   useEffect(() => {
@@ -28,7 +30,7 @@ export default function Dashboard() {
       <div style={{ marginBottom: 'var(--space-6)' }}>
         <h1 style={{ marginBottom: 'var(--space-1)' }}>Welcome, {user?.username}</h1>
         <p style={{ color: 'var(--gray-500)', fontSize: '0.9375rem', margin: 0 }}>
-          {user?.email} &middot; Voter Account Dashboard
+            Voter Account Dashboard
         </p>
       </div>
 
@@ -36,9 +38,8 @@ export default function Dashboard() {
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
 
-          {/* Registration Status */}
           <div className="card">
-            <div style={{ fontSize: '1.75rem', marginBottom: 'var(--space-3)' }}>📝</div>
+            <div style={{ fontSize: '1.75rem', marginBottom: 'var(--space-3)' }}></div>
             <h3>Voter Registration</h3>
 
             {error && <div className="alert alert-error" style={{ margin: 'var(--space-2) 0' }}>{error}</div>}
@@ -47,7 +48,7 @@ export default function Dashboard() {
             {registration && registration.status === 'pending' ? (
               <div>
                 <p style={{ marginBottom: 'var(--space-3)' }}>
-                  Status: <span className="status-badge status-pending">Pending Review</span>
+                  Status: <span className="status-badge status-pending">Pending Admin Review</span>
                 </p>
                 <div style={{ fontSize: '0.875rem', color: 'var(--gray-600)', marginBottom: 'var(--space-4)' }}>
                   <div style={{ marginBottom: 'var(--space-1)' }}>
@@ -60,7 +61,26 @@ export default function Dashboard() {
                   )}
                 </div>
                 <p style={{ fontSize: '0.875rem', color: 'var(--gray-500)', marginBottom: 'var(--space-3)' }}>
-                  Your {registration.type} application is under review. You'll be notified once the admin approves it.
+                  Your {registration.type} application is under review by administrator.
+                </p>
+              </div>
+            ) : registration && registration.status === 'admin_approved' ? (
+              <div>
+                <p style={{ marginBottom: 'var(--space-3)' }}>
+                  Status: <span className="status-badge" style={{ background: '#dbeafe', color: '#1e40af', border: '1px solid #bfdbfe' }}>⏳ Admin Approved (Pending Verifiers)</span>
+                </p>
+                <div style={{ fontSize: '0.875rem', color: 'var(--gray-600)', marginBottom: 'var(--space-4)' }}>
+                  <div style={{ marginBottom: 'var(--space-1)' }}>
+                    <strong>Application Type:</strong> <span style={{ textTransform: 'capitalize', fontWeight: 600 }}>{registration.type === 'new' ? 'New Registration' : registration.type}</span>
+                  </div>
+                  <div style={{ marginBottom: 'var(--space-1)' }}><strong>Name:</strong> {registration.name}</div>
+                  <div style={{ marginBottom: 'var(--space-1)' }}><strong>Voter ID:</strong> {registration.voterId}</div>
+                  {registration.adminComment && (
+                    <div style={{ marginBottom: 'var(--space-1)' }}><strong>Admin Comment:</strong> {registration.adminComment}</div>
+                  )}
+                </div>
+                <p style={{ fontSize: '0.875rem', color: 'var(--primary-700)', marginBottom: 'var(--space-3)' }}>
+                  Your application has received preliminary approval from the Administrator and is currently undergoing multi-signature consensus authorization by independent Verifiers.
                 </p>
               </div>
             ) : approvedUser ? (
@@ -87,10 +107,10 @@ export default function Dashboard() {
 
                 <div className="flex gap-2" style={{ flexWrap: 'wrap' }}>
                   <Link to="/correct" className="btn btn-secondary btn-sm">
-                    ✏️ Correct Voter Details
+                    Correct Voter Details
                   </Link>
                   <Link to="/delete" className="btn btn-danger btn-sm" style={{ background: 'var(--error-50)', color: 'var(--error-700)', border: '1px solid var(--error-200)' }}>
-                    ❌ Request Deletion
+                     Request Deletion
                   </Link>
                 </div>
               </div>
@@ -120,26 +140,48 @@ export default function Dashboard() {
             )}
           </div>
 
-          {/* Voting Status */}
           <div className="card">
-            <div style={{ fontSize: '1.75rem', marginBottom: 'var(--space-3)' }}>🗳️</div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-3)' }}>
+              <div style={{ fontSize: '1.75rem' }}></div>
+              {voteStatus?.electionName && (
+                <span className="badge badge-sm" style={{ background: 'var(--primary-100)', color: 'var(--primary-800)', fontWeight: 600 }}>
+                  {voteStatus.electionName} {voteStatus.totalSeats ? `(${voteStatus.totalSeats} Seats)` : ''}
+                </span>
+              )}
+            </div>
             <h3>Voting Status</h3>
             {voteStatus ? (
               <div>
                 <div className="stats-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 'var(--space-2)', marginBottom: 'var(--space-4)' }}>
-                  <div style={{ fontSize: '0.8125rem' }}><strong>Approved:</strong> {voteStatus.isApprovedVoter ? '✅ Yes' : '❌ No'}</div>
-                  <div style={{ fontSize: '0.8125rem' }}><strong>Active:</strong> {voteStatus.votingActive ? '✅ Yes' : '❌ No'}</div>
-                  <div style={{ fontSize: '0.8125rem' }}><strong>Voted:</strong> {voteStatus.hasVoted ? '✅ Yes' : '❌ No'}</div>
+                  <div style={{ fontSize: '0.8125rem' }}><strong>Approved:</strong> {voteStatus.isApprovedVoter ? 'Yes' : 'No'}</div>
+                  <div style={{ fontSize: '0.8125rem' }}><strong>Active:</strong> {voteStatus.votingActive ? 'Yes' : 'No'}</div>
+                  <div style={{ fontSize: '0.8125rem' }}><strong>Voted:</strong> {voteStatus.hasVoted ? 'Yes' : 'No'}</div>
                 </div>
 
-                {voteStatus.isApprovedVoter && voteStatus.uniqueCode && !voteStatus.hasVoted && (
-                  <div className="unique-code-box" style={{ background: 'var(--primary-50)', padding: 'var(--space-3)', borderRadius: 'var(--radius-lg)', marginBottom: 'var(--space-4)', border: '1.5px dashed var(--primary-300)' }}>
-                    <p style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--primary-700)', marginBottom: 'var(--space-1)', textAlign: 'center' }}>
-                      Your Unique Authorization Code
-                    </p>
-                    <div className="unique-code" style={{ fontSize: '1.5rem', fontWeight: 800, letterSpacing: '4px', textAlign: 'center', color: 'var(--primary-900)' }}>{voteStatus.uniqueCode}</div>
-                    <p className="unique-code-hint" style={{ fontSize: '0.75rem', color: 'var(--gray-400)', margin: '4px 0 0', textAlign: 'center' }}>Keep this code confidential — required when casting your vote</p>
-                  </div>
+                {voteStatus.isApprovedVoter && !voteStatus.hasVoted && (
+                  voteStatus.uniqueCode ? (
+                    <div className="unique-code-box" style={{ background: 'var(--primary-50)', padding: 'var(--space-4)', borderRadius: 'var(--radius-lg)', marginBottom: 'var(--space-4)', border: '1.5px dashed var(--primary-400)' }}>
+                      <p style={{ fontSize: '0.8125rem', fontWeight: 700, color: 'var(--primary-700)', marginBottom: 'var(--space-1)', textAlign: 'center', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                         Your Unique Voting Code
+                      </p>
+                      <div className="unique-code" style={{ fontSize: '1.75rem', fontWeight: 800, letterSpacing: '6px', textAlign: 'center', color: 'var(--primary-900)', margin: 'var(--space-2) 0' }}>{voteStatus.uniqueCode}</div>
+                      <p className="unique-code-hint" style={{ fontSize: '0.75rem', color: 'var(--gray-600)', margin: '4px 0 0', textAlign: 'center' }}>Keep this code confidential — required when casting your vote</p>
+                    </div>
+                  ) : (
+                    <div className="unique-code-notice" style={{ background: '#f8fafc', padding: 'var(--space-4)', borderRadius: 'var(--radius-lg)', marginBottom: 'var(--space-4)', border: '1px solid var(--gray-300)' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--primary-800)', fontWeight: 600, fontSize: '0.875rem', marginBottom: '6px' }}>
+                        Unique Code Security Protection
+                      </div>
+                      <p style={{ fontSize: '0.8125rem', color: 'var(--gray-600)', margin: 0, lineHeight: 1.5 }}>
+                        {voteStatus.hiddenReason || 'Your unique authorization code will be visible here on Election Day once enabled by the Election Administrator.'}
+                      </p>
+                      {voteStatus.electionDate && (
+                        <div style={{ marginTop: '8px', fontSize: '0.75rem', color: 'var(--gray-500)', fontWeight: 500 }}>
+                          Election Date: <strong>{voteStatus.electionDate}</strong>
+                        </div>
+                      )}
+                    </div>
+                  )
                 )}
 
                 {voteStatus.isApprovedVoter && !voteStatus.hasVoted && voteStatus.votingActive && (
@@ -156,37 +198,87 @@ export default function Dashboard() {
             )}
           </div>
 
-          {/* Resources */}
-          <div className="card">
-            <div style={{ fontSize: '1.75rem', marginBottom: 'var(--space-3)' }}>📊</div>
-            <h3>Election Results</h3>
-            <p style={{ color: 'var(--gray-500)', marginBottom: 'var(--space-4)', fontSize: '0.875rem' }}>
-              View published election results once voting completes.
-            </p>
-            <div className="flex gap-2" style={{ flexWrap: 'wrap' }}>
-              <Link to="/results" className="btn btn-secondary btn-sm">Official Results</Link>
-            </div>
-          </div>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 'var(--space-4)' }}>
             <div className="card" style={{ padding: 'var(--space-4)', textAlign: 'center', background: 'var(--navbar-bg)', color: '#fff', border: 'none' }}>
-              <span style={{ fontSize: '1.5rem', display: 'block', marginBottom: '8px' }}>🛡️</span>
+              <span style={{ fontSize: '1.5rem', display: 'block', marginBottom: '8px' }}></span>
               <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', opacity: 0.8, display: 'block', fontWeight: 600 }}>Security</span>
-              <span style={{ fontSize: '1.25rem', fontWeight: 800, marginTop: '4px', display: 'block' }}>OTP Verified</span>
+              <span style={{ fontSize: '1.25rem', fontWeight: 800, marginTop: '4px', display: 'block' }}>Ledger Secured</span>
             </div>
 
             <div className="card" style={{ padding: 'var(--space-4)', textAlign: 'center' }}>
-              <span style={{ fontSize: '1.5rem', display: 'block', marginBottom: '8px' }}>👥</span>
+              <span style={{ fontSize: '1.5rem', display: 'block', marginBottom: '8px' }}></span>
               <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--gray-400)', display: 'block', fontWeight: 600 }}>Registration</span>
               <span style={{ fontSize: '1.5rem', fontWeight: 800, marginTop: '4px', display: 'block', color: 'var(--text-title)' }}>Admin Reviewed</span>
             </div>
 
             <div className="card" style={{ padding: 'var(--space-4)', textAlign: 'center' }}>
-              <span style={{ fontSize: '1.5rem', display: 'block', marginBottom: '8px' }}>🏁</span>
+              <span style={{ fontSize: '1.5rem', display: 'block', marginBottom: '8px' }}></span>
               <span style={{ fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--gray-400)', display: 'block', fontWeight: 600 }}>Elections</span>
               <span style={{ fontSize: '1.5rem', fontWeight: 800, marginTop: '4px', display: 'block', color: 'var(--text-title)' }}>1 Active</span>
+            </div>
+
+          </div>
+
+          <div className="card">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--space-4)' }}>
+              <h3 style={{ margin: 0 }}>Live Ledger Blocks</h3>
+              <span className="status-badge status-approved" style={{ fontSize: '0.6875rem' }}>Synchronized</span>
+            </div>
+            <p style={{ color: 'var(--gray-500)', fontSize: '0.8125rem', marginBottom: 'var(--space-4)' }}>
+              Audit the latest blocks generated and validated by decentralized voting nodes.
+            </p>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+              {chain.length === 0 ? (
+                <p style={{ color: 'var(--gray-400)', fontSize: '0.875rem' }}>No finalized blocks yet.</p>
+              ) : (
+                chain.slice(-3).reverse().map((block) => (
+                  <div key={block.index} style={{
+                    background: 'var(--gray-50)',
+                    borderRadius: 'var(--radius-lg)',
+                    padding: 'var(--space-4)',
+                    border: '1px solid var(--border-main, var(--gray-200))',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '4px',
+                    position: 'relative'
+                  }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <strong style={{ color: 'var(--text-title, var(--gray-900))' }}>Block #{block.index}</strong>
+                      <span className="status-badge status-approved" style={{ fontSize: '0.625rem', padding: '2px 6px' }}>
+                        Verified
+                      </span>
+                    </div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--gray-500)' }}>
+                      Timestamp: {new Date(block.timestamp).toLocaleString()}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            <div style={{ marginTop: 'var(--space-4)', textAlign: 'right' }}>
+              <Link to="/audit-trail" style={{ fontSize: '0.8125rem', color: 'var(--primary-600)', textDecoration: 'none', fontWeight: 600 }}>
+                View Full Audit Trail →
+              </Link>
+            </div>
+          </div>
+
+          <div className="card">
+            <h3>Election Analytics & AI Insights</h3>
+            <p style={{ color: 'var(--gray-500)', fontSize: '0.875rem', marginBottom: 'var(--space-4)' }}>
+              Explore past election results, compare party manifestos, or generate Gemini AI sector-wise growth evaluations.
+            </p>
+            <div className="flex gap-2" style={{ flexWrap: 'wrap' }}>
+              <Link to="/election-data" className="btn btn-secondary btn-sm">
+                📊 Election Data & Manifestos
+              </Link>
+              <Link to="/growth-analysis" className="btn btn-primary btn-sm">
+                📈 AI Growth Insights
+              </Link>
             </div>
           </div>
         </div>
